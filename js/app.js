@@ -6,7 +6,12 @@ import {
 } from './checklist.js';
 import { encodeSelection, decodeSelection } from './share.js';
 import { suggestTasks, DEFAULT_MODEL } from './gemini.js';
-import { shrinkPhoto } from './photos.js';
+import { shrinkPhoto, PhotoDecodeError } from './photos.js';
+import {
+  buildReportText, buildReportHtml, reportFileName, photoFileName, dataUrlToBytes,
+  chooseShareMethod, stampLabel, APP_URL,
+} from './report.js';
+import { savePhoto, deletePhoto, loadPhotos, clearPhotos, askPersistentStorage } from './store.js';
 
 const KEYS = {
   selection: 'moc.selection',
@@ -14,8 +19,10 @@ const KEYS = {
   photoTasks: 'moc.photoTasks',
   apiKey: 'moc.geminiKey',
   model: 'moc.geminiModel',
+  installDismissed: 'moc.installDismissed',
 };
-const MAX_PHOTOS = 4;
+const MAX_PHOTOS = 8; // per room, kept on this device
+const MAX_AI_PHOTOS = 4; // the first ones are sent when you ask for AI tips
 
 const $ = (id) => document.getElementById(id);
 
@@ -39,7 +46,7 @@ const state = {
   selection: defaultSelection('apartment'),
   checked: load(KEYS.checked, {}),
   photoTasks: load(KEYS.photoTasks, {}),
-  photos: {}, // roomId -> [{ preview, base64 }], memory only
+  photos: {}, // roomId -> [{ id, roomId, dataUrl, takenAt, addedAt }], saved in IndexedDB
   depositOnly: false,
   rooms: [],
 };
@@ -178,6 +185,7 @@ function updateSummary() {
     const node = $(`rc-${room.id}`);
     if (node) node.textContent = `${rt.done}/${rt.items} · ${formatMinutes(rt.minutesLeft)} left`;
   }
+  updateReportCard();
 }
 
 /* ---------- Photos and AI ---------- */
@@ -186,18 +194,27 @@ function renderPhotoBox(room) {
   const photos = state.photos[room.id] || [];
   const hasTasks = Boolean(state.photoTasks[room.id]?.length);
   const fileId = `f-${room.id}`;
+  const camId = `c-${room.id}`;
   const statusId = `s-${room.id}`;
+  const full = photos.length >= MAX_PHOTOS;
   const details = el('details', { class: 'photo-box no-print', open: photos.length > 0 || undefined },
-    el('summary', {}, 'Add photos for AI tips (optional)'),
-    el('p', { class: 'small' }, `Add 1 to ${MAX_PHOTOS} photos of this room. AI adds tasks for the specific things it sees. Photos are not saved.`),
+    el('summary', {}, photos.length ? `Photos (${photos.length})` : 'Add photos: proof and AI tips (optional)'),
+    el('p', { class: 'small' }, `Add up to ${MAX_PHOTOS} photos. Each gets the room and date stamped on it for your records and is saved on this device. For AI tips, the first ${MAX_AI_PHOTOS} are sent to Google.`),
     el('input', {
-      id: fileId, type: 'file', accept: 'image/*', multiple: true, class: 'sr-only',
-      onchange: (e) => addPhotos(room, e.target.files),
+      id: fileId, type: 'file', accept: 'image/*', multiple: true, class: 'sr-only', disabled: full,
+      onchange: (e) => { addPhotos(room, e.target.files); e.target.value = ''; },
     }),
-    el('label', { for: fileId, class: 'btn' }, photos.length ? 'Add more photos' : 'Choose photos'),
-    photos.length ? el('div', { class: 'thumbs' }, photos.map((p, i) => el('div', { class: 'thumb' },
-      el('img', { src: p.preview, alt: `Photo ${i + 1} of ${room.label}` }),
-      el('button', { type: 'button', class: 'btn small', 'aria-label': `Remove photo ${i + 1}`, onclick: () => removePhoto(room, i) }, '×')))) : null,
+    el('input', {
+      id: camId, type: 'file', accept: 'image/*', capture: 'environment', class: 'sr-only', disabled: full,
+      onchange: (e) => { addPhotos(room, e.target.files); e.target.value = ''; },
+    }),
+    el('div', { class: 'actions' },
+      el('label', { for: camId, class: `btn${full ? ' is-disabled' : ''}` }, 'Take a photo'),
+      el('label', { for: fileId, class: `btn${full ? ' is-disabled' : ''}` }, photos.length ? 'Add more photos' : 'Choose photos')),
+    photos.length ? el('div', { class: 'thumbs' }, photos.map((p, i) => el('figure', { class: 'thumb' },
+      el('img', { src: p.dataUrl, alt: `Photo ${i + 1} of ${room.label}` }),
+      el('figcaption', { class: 'small' }, stampLabel({ takenAt: p.takenAt, addedAt: p.addedAt })),
+      el('button', { type: 'button', class: 'btn small ghost', 'aria-label': `Remove photo ${i + 1} of ${room.label}`, onclick: () => removePhoto(room, i) }, 'Remove')))) : null,
     el('div', { class: 'actions' },
       el('button', { type: 'button', class: 'btn primary', disabled: !photos.length, onclick: (e) => runAi(room, e.currentTarget) }, 'Find extra tasks'),
       hasTasks ? el('button', { type: 'button', class: 'btn ghost', onclick: () => clearPhotoTasks(room) }, 'Remove photo tasks') : null),
@@ -215,27 +232,50 @@ function replaceRoom(roomId, focusSelector) {
   return fresh;
 }
 
+function newId() {
+  if (globalThis.crypto?.randomUUID) return crypto.randomUUID();
+  return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
 async function addPhotos(room, fileList) {
-  const files = Array.from(fileList || []).filter((f) => !f.type || f.type.startsWith('image/'));
+  const files = Array.from(fileList || []);
   const list = state.photos[room.id] || (state.photos[room.id] = []);
-  let skipped = 0;
+  let overLimit = 0, notImage = 0, failed = 0, heic = false, notSaved = false;
+  const box = document.querySelector(`section[data-room="${CSS.escape(room.id)}"] .status`);
+  if (box && files.length) box.textContent = 'Adding photos…';
   for (const f of files) {
-    if (list.length >= MAX_PHOTOS) { skipped++; continue; }
+    if (f.type && !f.type.startsWith('image/')) { notImage++; continue; }
+    if (list.length >= MAX_PHOTOS) { overLimit++; continue; }
     try {
-      list.push(await shrinkPhoto(f));
-    } catch {
-      skipped++;
+      const shot = await shrinkPhoto(f, { roomLabel: room.label });
+      const photo = { id: newId(), roomId: room.id, ...shot };
+      list.push(photo);
+      if (!(await savePhoto(photo))) notSaved = true;
+    } catch (err) {
+      failed++;
+      if (err instanceof PhotoDecodeError && err.maybeHeic) heic = true;
     }
   }
+  if (list.length) askPersistentStorage();
   const fresh = replaceRoom(room.id, 'summary');
-  if (fresh && skipped) {
-    fresh.querySelector('.status').textContent = `Some photos were skipped (up to ${MAX_PHOTOS} per room, images only).`;
+  const msgs = [];
+  if (failed) {
+    msgs.push(heic
+      ? `${failed === 1 ? 'A photo' : `${failed} photos`} could not be opened. This browser can't read iPhone HEIC photos. Please use a JPG or a screenshot of the photo instead.`
+      : `${failed === 1 ? 'A photo' : `${failed} photos`} could not be opened. Please try a JPG or a screenshot of the photo instead.`);
   }
+  if (overLimit) msgs.push(`Up to ${MAX_PHOTOS} photos per room, so ${overLimit} ${overLimit === 1 ? 'was' : 'were'} left out.`);
+  if (notImage) msgs.push(`${notImage} file${notImage === 1 ? ' was not a photo' : 's were not photos'}.`);
+  if (notSaved) msgs.push('Photos could not be saved on this device (storage may be full or private browsing is on). They will stay until you close this page.');
+  if (fresh) fresh.querySelector('.status').textContent = msgs.join(' ');
+  updateReportCard();
 }
 
 function removePhoto(room, index) {
-  state.photos[room.id]?.splice(index, 1);
+  const [gone] = state.photos[room.id]?.splice(index, 1) || [];
+  if (gone) deletePhoto(gone.id);
   replaceRoom(room.id, 'summary');
+  updateReportCard();
 }
 
 function clearPhotoTasks(room) {
@@ -252,6 +292,10 @@ async function runAi(room, button) {
     openSettings();
     return;
   }
+  if (navigator.onLine === false) {
+    status.textContent = "You're offline. The checklist still works, but AI tips need an internet connection.";
+    return;
+  }
   button.disabled = true;
   status.textContent = 'Looking at your photos…';
   try {
@@ -261,7 +305,7 @@ async function runAi(room, button) {
       model: load(KEYS.model, DEFAULT_MODEL),
       roomLabel: room.label,
       baselineTexts: baseRoom ? baseRoom.items.map((i) => i.text) : [],
-      photos: (state.photos[room.id] || []).map((p) => p.base64),
+      photos: (state.photos[room.id] || []).slice(0, MAX_AI_PHOTOS).map((p) => p.dataUrl.split(',')[1]),
     });
     const cleaned = cleanPhotoTasks(tasks);
     state.photoTasks[room.id] = cleaned;
@@ -311,35 +355,247 @@ function wireSettings() {
   });
 }
 
-/* ---------- Actions ---------- */
+/* ---------- Report and sharing ---------- */
 
-async function copyLink() {
+function homeLabel() {
+  const home = HOME_TYPES.find((h) => h.id === state.selection.homeType);
+  return home ? home.label : '';
+}
+
+/** Photos for the rooms currently on the checklist, keyed by room id. */
+function currentPhotos() {
+  const out = {};
+  for (const r of state.rooms) if (state.photos[r.id]?.length) out[r.id] = state.photos[r.id];
+  return out;
+}
+
+function photoCount() {
+  return Object.values(currentPhotos()).reduce((n, list) => n + list.length, 0);
+}
+
+function updateReportCard() {
+  const n = photoCount();
+  const t = totals(state.rooms, state.checked);
+  $('report-text').textContent = `${t.done} of ${t.items} tasks done · ${n} photo${n === 1 ? '' : 's'}`;
+  $('share-photos-btn').disabled = n === 0;
+}
+
+function makeFile(parts, name, type) {
+  try {
+    return new File(parts, name, { type });
+  } catch {
+    return null; // very old browsers
+  }
+}
+
+function saveFiles(files) {
+  for (const f of files) {
+    const url = URL.createObjectURL(f);
+    const a = el('a', { href: url, download: f.name });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+}
+
+function copyText(text) {
+  try {
+    return navigator.clipboard.writeText(text).then(() => true, () => false);
+  } catch {
+    return Promise.resolve(false);
+  }
+}
+
+/**
+ * Open the share sheet. This must run straight from the click (no await
+ * before navigator.share), or iPhone Safari blocks it. Everything shared is
+ * built synchronously from data already in memory.
+ */
+function shareOrSave({ title, text, files, status, savedMsg }) {
+  const say = (msg) => { status.textContent = msg; };
+  const hasShare = typeof navigator.share === 'function';
+  let canShareFiles = false;
+  try {
+    canShareFiles = files.length > 0 && typeof navigator.canShare === 'function' && navigator.canShare({ files });
+  } catch {
+    canShareFiles = false;
+  }
+  const fallback = () => {
+    if (files.length) saveFiles(files);
+    copyText(text).then((ok) => say(`${savedMsg}${ok ? ' The summary was also copied, so you can paste it into a message.' : ''}`));
+  };
+  const method = chooseShareMethod({ hasShare, canShareFiles });
+  if (method === 'download') { fallback(); return; }
+  const data = method === 'files' ? { title, files } : { title, text };
+  navigator.share(data).then(
+    () => say(method === 'files' ? 'Shared.' : 'Shared the summary. To send the photos too, use "Save report file".'),
+    (err) => { if (err?.name !== 'AbortError') fallback(); },
+  );
+}
+
+function shareReport() {
+  const now = new Date();
+  const input = { rooms: state.rooms, checked: state.checked, photosByRoom: currentPhotos(), homeLabel: homeLabel(), now };
+  const text = buildReportText({ ...input, photoCount: photoCount() });
+  const file = makeFile([buildReportHtml(input)], reportFileName(now), 'text/html');
+  shareOrSave({
+    title: 'Move-out cleaning report',
+    text,
+    files: file ? [file] : [],
+    status: $('report-status'),
+    savedMsg: 'Report saved as a file. Open it to view or print it, or attach it to an email.',
+  });
+}
+
+function saveReport() {
+  const now = new Date();
+  const input = { rooms: state.rooms, checked: state.checked, photosByRoom: currentPhotos(), homeLabel: homeLabel(), now };
+  const file = makeFile([buildReportHtml(input)], reportFileName(now), 'text/html');
+  if (!file) { $('report-status').textContent = 'This browser cannot save files. Try "Print checklist" instead.'; return; }
+  saveFiles([file]);
+  $('report-status').textContent = 'Report saved. Open the file to view or print it.';
+}
+
+function sharePhotos() {
+  const files = [];
+  for (const [roomId, list] of Object.entries(currentPhotos())) {
+    list.forEach((p, i) => {
+      const bytes = dataUrlToBytes(p.dataUrl);
+      const f = bytes && makeFile([bytes], photoFileName(roomId, i, p.takenAt, p.addedAt), 'image/jpeg');
+      if (f) files.push(f);
+    });
+  }
+  if (!files.length) { $('report-status').textContent = 'Add photos in a room first.'; return; }
+  shareOrSave({
+    title: 'Move-out photos',
+    text: `Move-out photos (${files.length}), date-stamped. Made with the free Move-Out Clean Checklist: ${APP_URL}`,
+    files,
+    status: $('report-status'),
+    savedMsg: 'Photos saved as files.',
+  });
+}
+
+function shareLink() {
   const url = location.origin + location.pathname + encodeSelection(state.selection);
   const status = $('copy-status');
-  try {
-    await navigator.clipboard.writeText(url);
-    status.textContent = 'Link copied. It shares the rooms, not photos or checkmarks.';
-  } catch {
+  const showField = () => {
     status.replaceChildren('Copy this link: ', el('input', { type: 'text', value: url, readOnly: true, class: 'copy-field', 'aria-label': 'Checklist link', onfocus: (e) => e.target.select() }));
     status.querySelector('input').focus();
+  };
+  const copy = () => copyText(url).then((ok) => {
+    if (ok) status.textContent = 'Link copied. It shares the rooms, not photos or checkmarks.';
+    else showField();
+  });
+  if (typeof navigator.share === 'function') {
+    navigator.share({ title: 'Move-out cleaning checklist', text: 'Here is a move-out cleaning checklist for this place:', url })
+      .then(() => { status.textContent = 'Shared. The link has the rooms, not photos or checkmarks.'; },
+        (err) => { if (err?.name !== 'AbortError') copy(); });
+    return;
   }
+  copy();
+}
+
+/* ---------- Actions ---------- */
+
+async function startOver() {
+  if (!confirm('Start over? This clears all checkmarks, AI tasks, room choices and photos on this device. Your Gemini key stays.')) return;
+  for (const k of [KEYS.selection, KEYS.checked, KEYS.photoTasks]) {
+    try { localStorage.removeItem(k); } catch { /* ignore */ }
+  }
+  state.selection = defaultSelection('apartment');
+  state.checked = {};
+  state.photoTasks = {};
+  state.photos = {};
+  await clearPhotos();
+  renderHomeTypes();
+  renderRoomPicker();
+  renderChecklist();
+  $('copy-status').textContent = 'Started over with a fresh checklist.';
 }
 
 function wireActions() {
   $('print-btn').addEventListener('click', () => window.print());
-  $('copy-link-btn').addEventListener('click', copyLink);
+  $('copy-link-btn').addEventListener('click', shareLink);
   $('clear-btn').addEventListener('click', () => {
-    if (!confirm('Clear all checkmarks?')) return;
+    if (!confirm('Clear all checkmarks? Photos and room choices stay.')) return;
     state.checked = {};
     save(KEYS.checked, state.checked);
     renderChecklist();
   });
+  $('start-over-btn').addEventListener('click', startOver);
+  $('share-report-btn').addEventListener('click', shareReport);
+  $('save-report-btn').addEventListener('click', saveReport);
+  $('share-photos-btn').addEventListener('click', sharePhotos);
   $('deposit-only').addEventListener('change', (e) => {
     document.body.classList.toggle('deposit-only', e.target.checked);
   });
 }
 
+/* ---------- Offline, install and service worker ---------- */
+
+function wireOffline() {
+  const note = $('offline-note');
+  const update = () => { note.hidden = navigator.onLine !== false; };
+  window.addEventListener('online', update);
+  window.addEventListener('offline', update);
+  update();
+}
+
+function wireInstall() {
+  const box = $('install-box');
+  const btn = $('install-btn');
+  const tip = $('install-tip');
+  const standalone = window.matchMedia?.('(display-mode: standalone)').matches || navigator.standalone === true;
+  if (standalone || load(KEYS.installDismissed, false)) return;
+  $('install-dismiss').addEventListener('click', () => { box.hidden = true; save(KEYS.installDismissed, true); });
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferred = e;
+    btn.hidden = false;
+    tip.textContent = 'Add it to your home screen to open it like an app, even offline.';
+    box.hidden = false;
+  });
+  btn.addEventListener('click', () => {
+    if (!deferred) return;
+    deferred.prompt();
+    deferred.userChoice.finally(() => { deferred = null; box.hidden = true; });
+  });
+  window.addEventListener('appinstalled', () => { box.hidden = true; });
+  const ua = navigator.userAgent || '';
+  const isIos = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (isIos) {
+    tip.textContent = 'Add it to your home screen: tap the Share button, then "Add to Home Screen". It then opens like an app, even offline.';
+    box.hidden = false;
+  }
+}
+
+function registerServiceWorker() {
+  if (!('serviceWorker' in navigator) || location.protocol === 'file:') return;
+  // Relative path so it works under /move-out-checklist/ on GitHub Pages.
+  navigator.serviceWorker.register('./sw.js').catch(() => { /* app still works without it */ });
+}
+
 /* ---------- Start ---------- */
+
+async function loadSavedPhotos() {
+  const all = await loadPhotos();
+  if (!all.length) return;
+  const byRoom = {};
+  for (const p of all) {
+    if (!p || !p.roomId || typeof p.dataUrl !== 'string') continue;
+    (byRoom[p.roomId] || (byRoom[p.roomId] = [])).push(p);
+  }
+  // Keep any photo added while the saved ones were loading.
+  for (const [roomId, list] of Object.entries(state.photos)) {
+    const have = new Set((byRoom[roomId] || []).map((p) => p.id));
+    for (const p of list) if (!have.has(p.id)) (byRoom[roomId] || (byRoom[roomId] = [])).push(p);
+  }
+  for (const list of Object.values(byRoom)) list.sort((a, b) => (a.addedAt || 0) - (b.addedAt || 0));
+  state.photos = byRoom;
+  renderChecklist();
+}
 
 function init() {
   const shared = decodeSelection(location.hash);
@@ -354,9 +610,13 @@ function init() {
   }
   wireSettings();
   wireActions();
+  wireOffline();
+  wireInstall();
   renderHomeTypes();
   renderRoomPicker();
   renderChecklist();
+  loadSavedPhotos();
+  registerServiceWorker();
 }
 
 init();

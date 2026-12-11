@@ -2,10 +2,36 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Move-Out Clean Checklist</title>
   <meta name="description" content="A free room-by-room move-out cleaning checklist that matches what landlords check before returning a deposit.">
   <meta name="theme-color" content="#0f766e">
+  <meta name="color-scheme" content="light dark">
+  <link rel="canonical" href="https://wheelereli94-blip.github.io/move-out-checklist/">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Move-Out">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Move-Out Clean Checklist">
+  <meta property="og:title" content="Move-Out Clean Checklist: get your deposit back">
+  <meta property="og:description" content="Free room-by-room move-out cleaning list that matches what landlords check, with date-stamped photo proof. No sign-up, works offline.">
+  <meta property="og:url" content="https://wheelereli94-blip.github.io/move-out-checklist/">
+  <meta property="og:image" content="https://wheelereli94-blip.github.io/move-out-checklist/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Move-Out Clean Checklist: the room-by-room list landlords check, with date-stamped photo proof.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Move-Out Clean Checklist: get your deposit back">
+  <meta name="twitter:description" content="Free room-by-room move-out cleaning list that matches what landlords check, with date-stamped photo proof.">
+  <meta name="twitter:image" content="https://wheelereli94-blip.github.io/move-out-checklist/og-image.png">
+  <meta name="twitter:image:alt" content="Move-Out Clean Checklist: the room-by-room list landlords check, with date-stamped photo proof.">
+
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="js/app.js"></script>
 </head>
@@ -23,6 +49,14 @@
 
   <main class="wrap">
     <p id="shared-note" class="note no-print" hidden>You opened a shared checklist. Your checkmarks are saved on this device only.</p>
+    <p id="offline-note" class="note no-print" hidden>You're offline. The checklist still works and saves as you go; AI photo tips need a connection.</p>
+    <div id="install-box" class="note install no-print" hidden>
+      <p id="install-tip"></p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="install-btn" hidden>Install app</button>
+        <button type="button" class="btn ghost" id="install-dismiss">Not now</button>
+      </div>
+    </div>
 
     <section class="card no-print" aria-labelledby="setup-title">
       <h2 id="setup-title">1. Your home</h2>
@@ -52,8 +86,9 @@
         <p class="small" id="deposit-text"></p>
         <div class="actions">
           <button type="button" class="btn" id="print-btn">Print checklist</button>
-          <button type="button" class="btn" id="copy-link-btn">Copy link to this checklist</button>
+          <button type="button" class="btn" id="copy-link-btn">Share checklist link</button>
           <button type="button" class="btn ghost" id="clear-btn">Clear checkmarks</button>
+          <button type="button" class="btn ghost" id="start-over-btn">Start over</button>
         </div>
         <p class="small" id="copy-status" role="status" aria-live="polite"></p>
         <label class="toggle"><input type="checkbox" id="deposit-only"> Show only deposit-sensitive items</label>
@@ -62,6 +97,18 @@
     </section>
 
     <section id="checklist" aria-label="Checklist by room"></section>
+
+    <section class="card no-print" aria-labelledby="report-title">
+      <h2 id="report-title">Your move-out report</h2>
+      <p class="small">One file with every room, what's done, and your date-stamped photos. Send it to your landlord or keep it as proof.</p>
+      <p class="small" id="report-text"></p>
+      <div class="actions">
+        <button type="button" class="btn primary" id="share-report-btn">Share report</button>
+        <button type="button" class="btn" id="share-photos-btn">Share photos</button>
+        <button type="button" class="btn ghost" id="save-report-btn">Save report file</button>
+      </div>
+      <p class="small" id="report-status" role="status" aria-live="polite"></p>
+    </section>
   </main>
 
   <footer class="site-footer no-print">
@@ -70,8 +117,8 @@
         Need a hand? Search for a local move-out cleaning service.
         <!-- PLACEHOLDER: local cleaner link goes here later, e.g. <a href="...">Find a local cleaner</a> -->
       </p>
-      <!-- PLACEHOLDER: credit line goes here later (e.g. "Made by ..."). Leave empty for now. -->
-      <p class="small">Free and open source. Your checklist, key and photos stay in your browser. This is a general guide; your lease and landlord have the final word.</p>
+      <p class="small"><a href="https://by5.app/" target="_blank" rel="noopener">Made with BY5</a></p>
+      <p class="small">Free and open source. Your checklist, key and photos stay on this device. This is a general guide; your lease and landlord have the final word.</p>
     </div>
   </footer>
 

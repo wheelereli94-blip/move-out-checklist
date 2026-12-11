@@ -8,10 +8,31 @@ For renters moving out, landlords, and turnover or vacation-rental cleaners.
 
 - **Works without AI.** Pick your home type and rooms (kitchen, appliances, bathrooms, bedrooms, living room, dining, laundry, entry and halls, garage, outdoor or patio) and get a thorough built-in checklist for each room, plus a "whole home and handover" section (trash, keys and remotes, final walkthrough photos, forwarding address).
 - **Deposit-sensitive items are marked**, and you can show only those.
-- **Optional AI photo tips.** Add 1 to 4 photos of a room. Google Gemini, using your own free key, adds extra tasks it can see (like "grease on range hood filter" or "soap scum on tub") with a priority and a time estimate. They are marked "From your photos".
+- **Date-stamped photo proof.** Take or choose up to 8 photos per room. Each one gets the room and the date and time stamped on it (the camera's "date taken" when the photo has it, otherwise the time you added it) and is saved on your device.
+- **Optional AI photo tips.** Google Gemini, using your own free key, looks at the first 4 photos of a room and adds extra tasks it can see (like "grease on range hood filter" or "soap scum on tub") with a priority and a time estimate. They are marked "From your photos".
 - **Check items off** as you go. Progress and estimated time left update live and are saved in your browser.
 - **Print** a clean checklist with boxes.
-- **Copy a link** to the checklist. The link holds the room choices only (no photos, no checkmarks), so a landlord can send the same list to a tenant.
+- **Share a move-out report** in one tap: a single file with every room, what's done and your stamped photos. You can also share just the photos, or save the report file.
+- **Share a link** to the checklist. The link holds the room choices only (no photos, no checkmarks), so a landlord can send the same list to a tenant.
+- **Start over** clears everything on the device (it asks first; your Gemini key stays).
+
+## New in this version
+
+- Install it on your phone's home screen and open it like an app.
+- The checklist works offline after the first visit (only AI tips need a connection).
+- Photos and progress are saved on your device and survive closing the app.
+- Date and time stamps on every photo, for move-out proof.
+- One-tap sharing of the report or photos (falls back to saving a file on browsers without sharing).
+- Better phone layout: bigger tap targets, notch-safe spacing, dark mode.
+- Clear message when a photo can't be opened (for example an iPhone HEIC photo in a browser that can't read it).
+- Nicer link previews when the app's address is shared in messages and social apps.
+
+## Install on your phone
+
+- **iPhone (Safari):** open the app, tap the Share button, then **Add to Home Screen**.
+- **Android (Chrome):** open the app and tap **Install app** when it appears, or open the menu (⋮) and tap **Add to Home screen** / **Install app**.
+
+After that it opens full screen from your home screen and works offline.
 
 ## How to use
 
@@ -23,7 +44,8 @@ For renters moving out, landlords, and turnover or vacation-rental cleaners.
 
 - There is no server and no account. Everything runs in your browser.
 - Your checkmarks, room choices, AI tasks, Gemini key and model setting are saved only in your browser's local storage on this device.
-- Photos are shrunk to about 1024 px and kept in memory only. They are sent to Google only when you tap "Find extra tasks", directly from your browser using your own key.
+- Photos are shrunk to about 1024 px, stamped with the room and date, and saved on this device only (in the browser's IndexedDB storage). They are sent to Google only when you tap "Find extra tasks" (the first 4 of that room), directly from your browser using your own key. "Start over" deletes them.
+- A report or photo leaves your device only when you share or save it yourself.
 - On Gemini's free tier, Google may use what you send to improve its products, so don't send anything you're not okay with.
 - Shared links contain only the home type and room counts.
 
@@ -51,9 +73,15 @@ node --test
 - `js/checklist.js` - building rooms, merging AI tasks, time and progress totals
 - `js/share.js` - encoding the room choices in the link
 - `js/gemini.js` - the Gemini API call, response schema and error messages
-- `js/photos.js` - shrinking photos in the browser
+- `js/photos.js` - shrinking and date-stamping photos in the browser
+- `js/exif.js` - reading the "date taken" from a photo
+- `js/report.js` - building the shareable report and picking how to share it
+- `js/store.js` - saving photos on the device (IndexedDB)
 - `js/app.js` - the user interface
-- `test/logic.test.js` - tests for the pure logic
+- `sw.js` - service worker for offline use (bump `CACHE_VERSION` when you change any app file)
+- `manifest.webmanifest`, `icons/` - home-screen install
+- `og-image.png` - link preview image; `tools/make-images.py` regenerates it and the icons (needs Pillow)
+- `test/` - tests for the pure logic, the service worker and the install files
 
 ## License
 
