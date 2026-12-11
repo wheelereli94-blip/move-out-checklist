@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Move-Out Clean Checklist</title>
+  <meta name="description" content="A free room-by-room move-out cleaning checklist that matches what landlords check before returning a deposit.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#checklist">Skip to checklist</a>
+  <header class="site-header">
+    <div class="wrap header-row">
+      <div>
+        <h1>Move-Out Clean Checklist</h1>
+        <p class="lead">A room-by-room cleaning list that matches what landlords check before giving back a deposit. Add photos and AI adds the specific things it sees.</p>
+      </div>
+      <button type="button" id="open-settings" class="btn ghost no-print" aria-haspopup="dialog">Settings</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p id="shared-note" class="note no-print" hidden>You opened a shared checklist. Your checkmarks are saved on this device only.</p>
+
+    <section class="card no-print" aria-labelledby="setup-title">
+      <h2 id="setup-title">1. Your home</h2>
+      <fieldset class="home-types">
+        <legend>Home type</legend>
+        <div id="home-types" class="chips"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Rooms to clean</legend>
+        <p class="hint">Changing the home type fills in common rooms. Adjust as needed.</p>
+        <div id="rooms" class="room-picker"></div>
+      </fieldset>
+    </section>
+
+    <section class="card summary" aria-labelledby="progress-title">
+      <h2 id="progress-title" class="print-only">Move-out cleaning checklist</h2>
+      <p id="print-home" class="print-only small"></p>
+      <div class="no-print">
+        <div class="progress-row">
+          <span id="progress-text">0 of 0 done</span>
+          <span id="progress-percent">0%</span>
+        </div>
+        <div class="progress" role="progressbar" aria-labelledby="progress-text" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress-bar">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <p class="small" id="time-text"></p>
+        <p class="small" id="deposit-text"></p>
+        <div class="actions">
+          <button type="button" class="btn" id="print-btn">Print checklist</button>
+          <button type="button" class="btn" id="copy-link-btn">Copy link to this checklist</button>
+          <button type="button" class="btn ghost" id="clear-btn">Clear checkmarks</button>
+        </div>
+        <p class="small" id="copy-status" role="status" aria-live="polite"></p>
+        <label class="toggle"><input type="checkbox" id="deposit-only"> Show only deposit-sensitive items</label>
+      </div>
+      <p class="small legend"><span class="tag deposit">Deposit</span> = landlords often check this before returning a deposit. <span class="tag photo">From your photos</span> = added by AI from your photos.</p>
+    </section>
+
+    <section id="checklist" aria-label="Checklist by room"></section>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="wrap">
+      <p>
+        Need a hand? Search for a local move-out cleaning service.
+        <!-- PLACEHOLDER: local cleaner link goes here later, e.g. <a href="...">Find a local cleaner</a> -->
+      </p>
+      <!-- PLACEHOLDER: credit line goes here later (e.g. "Made by ..."). Leave empty for now. -->
+      <p class="small">Free and open source. Your checklist, key and photos stay in your browser. This is a general guide; your lease and landlord have the final word.</p>
+    </div>
+  </footer>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form method="dialog" id="settings-form">
+      <h2 id="settings-title">Settings</h2>
+      <p>AI photo tips are optional. They use your own free Google Gemini key, which is saved only in this browser.</p>
+      <p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a free key</a></p>
+      <label for="api-key">Gemini API key</label>
+      <input type="password" id="api-key" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+      <label for="model">Model</label>
+      <input type="text" id="model" autocomplete="off" spellcheck="false">
+      <p class="small">On the free tier, Google may use what you send to improve its products, so don't send anything you're not okay with.</p>
+      <div class="actions">
+        <button type="submit" class="btn primary" value="save">Save</button>
+        <button type="button" class="btn ghost" id="remove-key">Remove key</button>
+        <button type="submit" class="btn ghost" value="cancel" formnovalidate>Close</button>
+      </div>
+      <p class="small" id="settings-status" role="status" aria-live="polite"></p>
+    </form>
+  </dialog>
+</body>
+</html>
