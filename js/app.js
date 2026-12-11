@@ -12,6 +12,7 @@ import {
   chooseShareMethod, stampLabel, APP_URL,
 } from './report.js';
 import { savePhoto, deletePhoto, loadPhotos, clearPhotos, askPersistentStorage } from './store.js';
+import { reportMailto } from './report-link.js';
 
 const KEYS = {
   selection: 'moc.selection',
@@ -218,8 +219,16 @@ function renderPhotoBox(room) {
     el('div', { class: 'actions' },
       el('button', { type: 'button', class: 'btn primary', disabled: !photos.length, onclick: (e) => runAi(room, e.currentTarget) }, 'Find extra tasks'),
       hasTasks ? el('button', { type: 'button', class: 'btn ghost', onclick: () => clearPhotoTasks(room) }, 'Remove photo tasks') : null),
+    // Play AI content policy: let people flag the AI's suggested tasks. The email lists only those
+    // task lines (capped, editable before sending), never the photos or the key.
+    hasTasks ? el('p', { class: 'report-row small' }, el('a', { class: 'report-link', href: reportMailto('Move-Out Clean Checklist', photoTaskText(room)) }, 'Report this result')) : null,
     el('p', { class: 'small status', id: statusId, role: 'status', 'aria-live': 'polite' }));
   return details;
+}
+
+function photoTaskText(room) {
+  const tasks = state.photoTasks[room.id] || [];
+  return `AI tasks for ${room.label}:\n${tasks.map((t) => `- ${t.text}`).join('\n')}`;
 }
 
 function replaceRoom(roomId, focusSelector) {

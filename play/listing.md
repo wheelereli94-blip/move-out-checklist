@@ -136,7 +136,7 @@ Portrait, 1080 x 1920 or larger (9:16 to 9:20), from an Android phone in the ins
 
 ## Policy notes for the owner
 
-- **AI-generated content:** Google Play's AI-Generated Content policy asks apps that generate content with AI to let users report or flag offensive AI output from inside the app. This app has no in-app report button yet. Consider adding one (for example a "Report this answer" link that opens an email to info@by5.app with no document contents) before submitting.
+- **AI-generated content:** Google Play's AI-Generated Content policy asks apps that generate content with AI to let users report or flag offensive AI output from inside the app. Done: a **Report this result** link sits in a room's photo box once **Find extra tasks** has added AI tasks. It opens an email draft to info@by5.app with the subject "Report: <app name> result" and a short note on what to describe, carrying that room's AI task lines (cut to about 500 characters, editable before sending), never the photos or API key. It works from the installed app because it is a plain mailto: link. The privacy policy mentions it.
 - **Privacy policy URL for Play Console:** https://wheelereli94-blip.github.io/move-out-checklist/privacy.html (it goes live once the site is public).
 - **Testing requirement:** new personal developer accounts must run a closed test with at least 12 testers for 14 days before they can publish to production.
 - **Target API:** Bubblewrap's Android template targets API 36, which Google Play requires for new apps.
