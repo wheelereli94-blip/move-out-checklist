@@ -16,7 +16,7 @@ Move-Out Clean Checklist
 Room-by-room move-out cleaning list with date-stamped photo proof.
 ```
 
-## Full description (2168/4000)
+## Full description (2271/4000)
 
 ```
 Moving out? Get your deposit back with a room-by-room cleaning checklist that matches what landlords check before returning a deposit. For renters moving out, landlords, and turnover or vacation-rental cleaners.
@@ -43,7 +43,7 @@ PRIVATE BY DESIGN
 - No account and no sign-in.
 - Checkmarks and photos stay on your device.
 - Photos are sent to Google's Gemini API only when you tap Find extra tasks, using your own key.
-- No ads, no analytics, no tracking.
+- No ads. Only anonymous usage stats (a random app ID and which features get used, never your content), which you can turn off in Settings.
 
 Works offline once opened; only AI photo tips need a connection.
 
@@ -90,12 +90,13 @@ Pick up to 5 from Play Console's own tag list (Store presence > Store settings).
 
 Does the app collect or share any of the required user data types? **Yes.** Data counts as "collected" when it leaves the device, and the AI feature sends the user's chosen content from the device to Google's Gemini API (using the user's own key). BY5 runs no server and never receives it.
 
-- Is all user data encrypted in transit? **Yes** (HTTPS only, to generativelanguage.googleapis.com).
-- Do you provide a way for users to request that their data be deleted? **No request needed / not applicable**: BY5 stores nothing, so there is nothing on our side to delete. Everything the app saves is on the device and the user can delete it in the app, by clearing site data, or by uninstalling (see the privacy policy). If the form insists on a choice, answer No and use this explanation where the form allows.
-- Shared with third parties? **No.** Sending to Gemini happens only when the user taps the AI button (user-initiated) and Google processes it to provide the feature, so it fits Google's "user-initiated action" and "service provider" exceptions. No data is sold or used for ads.
-- Processed ephemerally? **Answer No** (the safe answer). BY5 never stores it, but on Google's free tier Google may keep and use what is sent under its own terms, so we don't claim ephemeral processing.
-- Purpose for every type below: **App functionality** only. Not used for analytics, ads, personalization, fraud prevention or account management.
-- Not collected: name, email, phone, address, location, contacts, device IDs, app activity, crash logs, diagnostics, web history, financial account info, health info, audio.
+- Is all user data encrypted in transit? **Yes** (HTTPS only, to generativelanguage.googleapis.com and us.i.posthog.com).
+- Do you provide a way for users to request that their data be deleted? **Yes.** Usage stats are tied only to a random app-generated ID. In Settings, **Reset my stats ID** deletes it from the device (so do clearing site data and uninstalling), and users can email info@by5.app with the ID shown in Settings to have its events deleted. Everything else the app saves stays on the device and the user can delete it in the app, by clearing site data, or by uninstalling (see the privacy policy).
+- Shared with third parties? **No.** Sending to Gemini happens only when the user taps the AI button (user-initiated) and Google processes it to provide the feature, so it fits Google's "user-initiated action" and "service provider" exceptions. No data is sold or used for ads. Usage stats go to PostHog, which processes them only on BY5's behalf as a service provider, so they count as collected, not shared. A webhook, if the user sets one, is a transfer the user starts to an address they choose, so it is not sharing by BY5.
+- Processed ephemerally? **Answer No** (the safe answer). BY5 never stores it, but on Google's free tier Google may keep and use what is sent under its own terms, so we don't claim ephemeral processing. Usage stats are stored by PostHog, so they are not ephemeral either.
+- Purpose: **App functionality** for the AI content types below; **Analytics** for app interactions, crash logs, diagnostics and the app-generated ID (crash logs and diagnostics also **App functionality**, for fixing bugs). Not used for ads, personalization, fraud prevention or account management, and never sold.
+- Not collected: name, email, phone, address, precise or approximate location (PostHog's IP-based location lookup is turned off), contacts, advertising ID, web history, financial account info, health info, audio.
+- No personal data like name, email or location is collected.
 - The user's Gemini API key is saved on the device and sent only to Google as the request's credential. It is not a Data safety data type.
 
 ### Data types to declare
@@ -103,6 +104,12 @@ Does the app collect or share any of the required user data types? **Yes.** Data
 | Data type (Play category) | Collected | Shared | Required or optional | Why |
 |---|---|---|---|---|
 | Photos (Photos and videos > Photos) | Yes, up to 4 stamped photos of one room, when the user taps Find extra tasks | No | Optional (the checklist works fully without AI) | App functionality: suggest extra cleaning tasks |
+| App interactions (App activity) | Yes: coarse events such as app opened, result made, result shared, AI request failed (category only), BY5 link clicked; no content | No (PostHog processes it as BY5's service provider) | Required (on by default; users can turn it off in Settings) | Analytics |
+| Crash logs (App info and performance) | Yes: error type, a short cleaned message (keys, emails, long numbers and URL queries removed) and file:line | No | Required (same switch) | Analytics, App functionality (fixing bugs) |
+| Diagnostics (App info and performance) | Yes: app version, platform (web, home-screen app or Android app), screen-size group, browser language | No | Required (same switch) | Analytics, App functionality |
+| Device or other IDs | Yes: a random ID the app makes and stores on the device; not the advertising ID, Android ID or any hardware ID | No | Required (same switch) | Analytics |
+
+Usage stats are on by default and users can turn them off in Settings (Global Privacy Control turns them off too). If Play Console's "required or optional" question is read as opt-in only, keep **Required**; that is the conservative answer.
 
 The room name and the room's built-in checklist text are sent with the photos; they are app content, not user data. Checkmarks, room choices and stored photos stay on the device. Photos are re-drawn on the device, so the saved and sent copies carry no location tags.
 

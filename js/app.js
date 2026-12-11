@@ -14,6 +14,12 @@ import {
 import { savePhoto, deletePhoto, loadPhotos, clearPhotos, askPersistentStorage } from './store.js';
 import { reportMailto } from './report-link.js';
 import { by5FindProLink, by5SignupLink } from './by5-link.js';
+import { CONFIG } from './config.js';
+import { track, trackResult, trackShare, countBucket } from './track.js';
+import { errorCategory } from './errors.js';
+import { referralUrl } from './referral.js';
+import { setupEmbed, postEmbedResult } from './embed.js';
+import { setupExtras, sendToWebhook, trackKeySaved } from './extras.js';
 
 const KEYS = {
   selection: 'moc.selection',
@@ -324,7 +330,12 @@ async function runAi(room, button) {
     state.rooms = applyPhotoTasks(buildRooms(state.selection), state.photoTasks);
     const fresh = replaceRoom(room.id);
     updateSummary();
-    const added = state.rooms.find((r) => r.id === room.id).items.filter((i) => i.source === 'photo').length;
+    const addedItems = state.rooms.find((r) => r.id === room.id).items.filter((i) => i.source === 'photo');
+    const added = addedItems.length;
+    // Stats get a count only. The webhook gets the room name and the tasks the AI added, never photos.
+    trackResult({ kind: 'ai_tips', room_type: room.type, count: countBucket(added) });
+    sendToWebhook({ type: 'ai_tips', room: room.label, room_type: room.type, tasks: addedItems.map((i) => i.text) });
+    postEmbedResult({ kind: 'ai_tips', count: Math.min(added, 100) });
     const msg = added ? `Added ${added} task${added === 1 ? '' : 's'} from your photos.` : 'No extra tasks found. The list already covers what the AI saw.';
     if (fresh) {
       const s = fresh.querySelector('.status');
@@ -332,6 +343,7 @@ async function runAi(room, button) {
       fresh.querySelector('.photo-box').open = true;
     }
   } catch (err) {
+    track('result_failed', { kind: 'ai_tips', error: errorCategory(err) });
     status.textContent = err && err.message ? err.message : 'Something went wrong. Try again.';
     button.disabled = false;
   }
@@ -358,6 +370,7 @@ function wireSettings() {
     const model = $('model').value.trim() || DEFAULT_MODEL;
     if (key) save(KEYS.apiKey, key);
     save(KEYS.model, model);
+    if (key) trackKeySaved();
   });
   $('remove-key').addEventListener('click', () => {
     try { localStorage.removeItem(KEYS.apiKey); } catch { /* ignore */ }
@@ -423,7 +436,7 @@ function copyText(text) {
  * before navigator.share), or iPhone Safari blocks it. Everything shared is
  * built synchronously from data already in memory.
  */
-function shareOrSave({ title, text, files, status, savedMsg }) {
+function shareOrSave({ title, text, files, status, savedMsg, what = 'report' }) {
   const say = (msg) => { status.textContent = msg; };
   const hasShare = typeof navigator.share === 'function';
   let canShareFiles = false;
@@ -434,13 +447,17 @@ function shareOrSave({ title, text, files, status, savedMsg }) {
   }
   const fallback = () => {
     if (files.length) saveFiles(files);
-    copyText(text).then((ok) => say(`${savedMsg}${ok ? ' The summary was also copied, so you can paste it into a message.' : ''}`));
+    if (files.length) trackShare('downloaded', { what });
+    copyText(text).then((ok) => {
+      say(`${savedMsg}${ok ? ' The summary was also copied, so you can paste it into a message.' : ''}`);
+      if (ok && !files.length) trackShare('copied', { what });
+    });
   };
   const method = chooseShareMethod({ hasShare, canShareFiles });
   if (method === 'download') { fallback(); return; }
   const data = method === 'files' ? { title, files } : { title, text };
   navigator.share(data).then(
-    () => say(method === 'files' ? 'Shared.' : 'Shared the summary. To send the photos too, use "Save report file".'),
+    () => { say(method === 'files' ? 'Shared.' : 'Shared the summary. To send the photos too, use "Save report file".'); trackShare('shared', { what }); },
     (err) => { if (err?.name !== 'AbortError') fallback(); },
   );
 }
@@ -456,8 +473,27 @@ function hideBy5Cta() {
   $('by5-cta').hidden = true;
 }
 
+// A report counts as a result. Stats get coarse numbers; the webhook gets each room's done count
+// and the percent done, never photos.
+function reportMade(action) {
+  const t = totals(state.rooms, state.checked);
+  trackResult({ kind: 'report', action, rooms: countBucket(state.rooms.length), percent: Math.min(Math.max(Math.round(t.percent / 10) * 10, 0), 100), photos: countBucket(photoCount()) });
+  sendToWebhook({
+    type: 'report',
+    action,
+    home: homeLabel(),
+    percent_done: t.percent,
+    done: t.done,
+    items: t.items,
+    rooms: state.rooms.map((r) => { const rt = totals([r], state.checked); return { room: r.label, done: rt.done, items: rt.items }; }),
+    photo_count: photoCount(),
+  });
+  postEmbedResult({ kind: 'report', percent: Math.min(Math.max(t.percent, 0), 100), rooms: Math.min(state.rooms.length, 100) });
+}
+
 function shareReport() {
   showBy5Cta();
+  reportMade('share');
   const now = new Date();
   const input = { rooms: state.rooms, checked: state.checked, photosByRoom: currentPhotos(), homeLabel: homeLabel(), now };
   const text = buildReportText({ ...input, photoCount: photoCount() });
@@ -479,6 +515,8 @@ function saveReport() {
   if (!file) { $('report-status').textContent = 'This browser cannot save files. Try "Print checklist" instead.'; return; }
   saveFiles([file]);
   $('report-status').textContent = 'Report saved. Open the file to view or print it.';
+  reportMade('save');
+  trackShare('downloaded', { what: 'report' });
 }
 
 function sharePhotos() {
@@ -493,27 +531,28 @@ function sharePhotos() {
   if (!files.length) { $('report-status').textContent = 'Add photos in a room first.'; return; }
   shareOrSave({
     title: 'Move-out photos',
-    text: `Move-out photos (${files.length}), date-stamped. Made with the free Move-Out Clean Checklist: ${APP_URL}`,
+    text: `Move-out photos (${files.length}), date-stamped. Made with the free Move-Out Clean Checklist: ${referralUrl(APP_URL, CONFIG.app)}`,
     files,
     status: $('report-status'),
     savedMsg: 'Photos saved as files.',
+    what: 'photos',
   });
 }
 
 function shareLink() {
-  const url = location.origin + location.pathname + encodeSelection(state.selection);
+  const url = referralUrl(location.origin + location.pathname, CONFIG.app) + encodeSelection(state.selection);
   const status = $('copy-status');
   const showField = () => {
     status.replaceChildren('Copy this link: ', el('input', { type: 'text', value: url, readOnly: true, class: 'copy-field', 'aria-label': 'Checklist link', onfocus: (e) => e.target.select() }));
     status.querySelector('input').focus();
   };
   const copy = () => copyText(url).then((ok) => {
-    if (ok) status.textContent = 'Link copied. It shares the rooms, not photos or checkmarks.';
+    if (ok) { status.textContent = 'Link copied. It shares the rooms, not photos or checkmarks.'; trackShare('copied', { what: 'checklist_link' }); }
     else showField();
   });
   if (typeof navigator.share === 'function') {
     navigator.share({ title: 'Move-out cleaning checklist', text: 'Here is a move-out cleaning checklist for this place:', url })
-      .then(() => { status.textContent = 'Shared. The link has the rooms, not photos or checkmarks.'; },
+      .then(() => { status.textContent = 'Shared. The link has the rooms, not photos or checkmarks.'; trackShare('shared', { what: 'checklist_link' }); },
         (err) => { if (err?.name !== 'AbortError') copy(); });
     return;
   }
@@ -639,6 +678,8 @@ function init() {
   wireActions();
   wireOffline();
   wireInstall();
+  setupExtras({ hasKey: () => Boolean(load(KEYS.apiKey, '')), openSettings });
+  setupEmbed({ app: CONFIG.app, onLoaded: () => track('embed_loaded') });
   renderHomeTypes();
   renderRoomPicker();
   renderChecklist();

@@ -1,7 +1,7 @@
 // Service worker: keeps the app shell on the device so the checklist opens
 // offline. Bump CACHE_VERSION whenever any file in SHELL changes.
 // All paths are relative to this file, so it works under /move-out-checklist/.
-const CACHE_VERSION = 'v4';
+const CACHE_VERSION = 'v5';
 const CACHE_NAME = `move-out-checklist-${CACHE_VERSION}`;
 
 const SHELL = [
@@ -19,6 +19,18 @@ const SHELL = [
   'js/report.js',
   'js/report-link.js',
   'js/by5-link.js',
+  'js/config.js',
+  'js/track.js',
+  'js/errors.js',
+  'js/referral.js',
+  'js/webhook.js',
+  'js/embed.js',
+  'js/embed-early.js',
+  'js/extras.js',
+  'js/onboarding.js',
+  'embed.html',
+  'llms.txt',
+  'sitemap.xml',
   'js/share.js',
   'js/store.js',
   'icons/icon.svg',
@@ -36,6 +48,19 @@ function routeFor(url, method, ownOrigin) {
   if (NETWORK_ONLY_HOSTS.includes(u.hostname)) return 'network';
   if (method !== 'GET' || u.origin !== ownOrigin) return 'network';
   return 'cache';
+}
+
+/**
+ * Cache key for a request. Only the app's own start page (the folder or index.html) is
+ * answered with the cached app shell; other pages such as privacy.html or embed.html are
+ * looked up as themselves, so they open properly instead of showing the checklist.
+ */
+function cacheKeyFor(url, mode, scopeUrl) {
+  if (mode !== 'navigate') return null;
+  const u = new URL(url);
+  const scope = new URL(scopeUrl);
+  const rest = u.pathname.startsWith(scope.pathname) ? u.pathname.slice(scope.pathname.length) : u.pathname;
+  return rest === '' || rest === 'index.html' ? 'index.html' : null;
 }
 
 self.addEventListener('install', (event) => {
@@ -62,7 +87,7 @@ self.addEventListener('fetch', (event) => {
   if (routeFor(req.url, req.method, self.location.origin) !== 'cache') return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
-    const key = req.mode === 'navigate' ? 'index.html' : req;
+    const key = cacheKeyFor(req.url, req.mode, self.registration ? self.registration.scope : new URL('./', self.location.href).href) || req;
     const hit = await cache.match(key, { ignoreSearch: true });
     if (hit) return hit;
     try {
@@ -80,4 +105,4 @@ self.addEventListener('fetch', (event) => {
 });
 
 // Lets tests load this file and check the routing and shell list.
-if (typeof module === 'object' && module.exports) module.exports = { SHELL, routeFor, CACHE_NAME };
+if (typeof module === 'object' && module.exports) module.exports = { SHELL, routeFor, cacheKeyFor, CACHE_NAME };

@@ -1,0 +1,32 @@
+# Move-Out Clean Checklist
+
+> Free room-by-room move-out cleaning checklist with date-stamped photo proof and a report for your landlord. Get your deposit back. A free web and Android app made by BY5 (https://by5.app/).
+
+Move-Out Clean Checklist is a free room-by-room cleaning list built around what landlords check before returning a deposit. Pick your home type and rooms, check items off, and see time estimates and deposit-sensitive items.
+
+## What it does
+
+- Pick a home type and rooms; get a room-by-room checklist matched to what landlords check.
+- Time estimates, progress and a deposit-sensitive filter.
+- Date-stamped photo proof per room, kept on the device.
+- Move-out report to share or save, and a print-friendly checklist; share the checklist by link.
+- Optional AI cleaning tips from room photos, using the visitor's own Google Gemini key.
+
+## Who it is for
+
+Renters moving out who want their security deposit back, and cleaners doing move-out jobs.
+
+## How data is handled
+
+- No account and no sign-up. Free to use.
+- The visitor's work is saved only in their own browser on their device.
+- AI features use the visitor's own Google Gemini API key, saved only in their browser. Content goes from the browser straight to Google's Gemini API, never to BY5, and only when the visitor asks.
+- Anonymous usage stats (a random device ID and coarse events like "a result was made", never files, text, results, names, emails or location) go to PostHog on BY5's behalf. Visitors can turn them off in Settings; Global Privacy Control is honored.
+- Optional webhook: a visitor can send their own results to an https address they choose.
+
+## Links
+
+- [Move-Out Clean Checklist](https://wheelereli94-blip.github.io/move-out-checklist/): open the app in any browser.
+- [Embed it on your site](https://wheelereli94-blip.github.io/move-out-checklist/embed.html): one iframe with `?embed=1`, plus postMessage events for height and results.
+- [Privacy policy](https://wheelereli94-blip.github.io/move-out-checklist/privacy.html): what is stored, what is sent, and how to turn stats off.
+- [BY5](https://by5.app/): software for local service businesses (scheduling, quotes, invoices), free to start. Contact: info@by5.app.

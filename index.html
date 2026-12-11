@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Move-Out Clean Checklist</title>
-  <meta name="description" content="A free room-by-room move-out cleaning checklist that matches what landlords check before returning a deposit.">
+  <title>Free Move-Out Cleaning Checklist &amp; Photo Proof | BY5</title>
+  <meta name="description" content="Free room-by-room move-out cleaning checklist with date-stamped photo proof and a report for your landlord. Get your deposit back. Made by BY5.">
   <meta name="theme-color" content="#0f766e">
   <meta name="color-scheme" content="light dark">
   <link rel="canonical" href="https://wheelereli94-blip.github.io/move-out-checklist/">
@@ -32,12 +32,69 @@
   <meta name="twitter:image" content="https://wheelereli94-blip.github.io/move-out-checklist/og-image.png">
   <meta name="twitter:image:alt" content="Move-Out Clean Checklist: the room-by-room list landlords check, with date-stamped photo proof.">
 
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Move-Out Clean Checklist",
+    "description": "Free web and Android app with a room-by-room move-out cleaning checklist matched to what landlords check, time estimates, deposit-sensitive items, date-stamped photo proof, a shareable report and optional AI photo tips with your own Gemini key.",
+    "url": "https://wheelereli94-blip.github.io/move-out-checklist/",
+    "applicationCategory": "LifestyleApplication",
+    "operatingSystem": "Web, Android",
+    "image": "https://wheelereli94-blip.github.io/move-out-checklist/og-image.png",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "BY5",
+      "url": "https://by5.app/"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Is Move-Out Clean Checklist free?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. The checklist, photos and report are free with no account. Optional AI photo tips use your own free Google Gemini key."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where is my data stored?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Your checklist and photos are saved only on your device. Photos go to Google only if you ask for AI tips, using your own key. Anonymous usage stats, with no photos or addresses, help BY5 improve the app, and you can turn them off in Settings."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do I need an account?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. There is no sign-up and no login. Pick your rooms and start checking things off."
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="preload" href="styles.css" as="style">
   <link rel="stylesheet" href="styles.css">
+  <script src="js/embed-early.js"></script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
   <a class="skip" href="#checklist">Skip to checklist</a>
-  <header class="site-header">
+  <header class="site-header" data-chrome>
     <div class="wrap header-row">
       <div>
         <h1>Move-Out Clean Checklist</h1>
@@ -113,13 +170,24 @@
         <p><strong>Want it done for you?</strong> <a id="by5-find-pro" href="https://by5.app/find-a-pro?utm_source=move-out-checklist&amp;utm_medium=free-app&amp;utm_campaign=free-tools&amp;utm_content=result" target="_blank" rel="noopener">Find a cleaner</a></p>
         <p class="small">Run a cleaning business? <a id="by5-signup" href="https://by5.app/register?plan=free&amp;utm_source=move-out-checklist&amp;utm_medium=free-app&amp;utm_campaign=free-tools&amp;utm_content=result&amp;trade=cleaning" target="_blank" rel="noopener">BY5 is free to start</a></p>
       </div>
+      <!-- Sponsor slot: empty and hidden. To use it later, put a sponsor card or ad unit inside and set
+           ads.enabled to true in js/config.js (update privacy.html and Play Data safety first). -->
+      <aside id="sponsor-slot" class="sponsor-slot" data-slot="below-results" aria-label="Sponsored" hidden></aside>
+    </section>
+
+    <section class="about-tool card no-print" id="about" data-chrome aria-labelledby="about-title">
+      <h2 id="about-title">What this does</h2>
+      <p>Move-Out Clean Checklist is a free room-by-room cleaning list built around what landlords check before returning a deposit. Pick your home type and rooms, check items off, and see time estimates and deposit-sensitive items.</p>
+      <p>Add date-stamped photos as proof and share a move-out report with your landlord. Optional AI photo tips use your own free Gemini key. Everything is saved on your device. No account needed.</p>
+      <p>Part of BY5's free tools. <a href="https://by5.app/?utm_source=move-out-checklist&amp;utm_medium=free-app&amp;utm_campaign=free-tools&amp;utm_content=about" target="_blank" rel="noopener">See BY5</a> · <a href="embed.html">Embed it on your site</a> · <a href="privacy.html">Privacy</a></p>
     </section>
   </main>
 
-  <footer class="site-footer no-print">
+  <footer class="site-footer no-print" data-chrome>
     <div class="wrap">
       <p>Need a hand? <a href="https://by5.app/find-a-pro?utm_source=move-out-checklist&amp;utm_medium=free-app&amp;utm_campaign=free-tools&amp;utm_content=footer" target="_blank" rel="noopener">Find a local move-out cleaner</a>.</p>
       <p class="small"><a href="https://by5.app/?utm_source=move-out-checklist&amp;utm_medium=free-app&amp;utm_campaign=free-tools&amp;utm_content=footer" target="_blank" rel="noopener">Made with BY5</a> · <a href="privacy.html">Privacy</a></p>
+      <p class="small">Anonymous usage stats are on by default (never your photos, checklist or key). Turn them off in Settings.</p>
       <p class="small">Free and open source. Your checklist, key and photos stay on this device. This is a general guide; your lease and landlord have the final word.</p>
     </div>
   </footer>
@@ -141,6 +209,31 @@
       </div>
       <p class="small" id="settings-status" role="status" aria-live="polite"></p>
     </form>
+      <div class="extras" id="extras">
+        <h3>Usage stats</h3>
+        <label class="extras-check"><input type="checkbox" id="stats-toggle" checked> Share anonymous usage stats</label>
+        <p class="small">Helps BY5 see which features get used and fix errors. It sends a random ID made on this device and things like "a result was made", never your files, photos, words, results or key. <a href="privacy.html#usage-statistics">What is sent</a></p>
+        <p class="small" id="stats-gpc" hidden>Your browser sends Global Privacy Control, so usage stats are off.</p>
+        <p class="small" id="stats-id-row" hidden>Your random stats ID: <code id="stats-id"></code>. Email it to info@by5.app to have its events deleted.</p>
+        <div class="extras-row">
+          <button type="button" id="stats-forget" class="btn ghost">Reset my stats ID</button>
+        </div>
+        <p class="small" id="stats-id-msg" role="status" aria-live="polite"></p>
+        <h3>Send results to my webhook</h3>
+        <label for="webhook-url">Webhook address (optional, https only)</label>
+        <input id="webhook-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="https://hooks.example.com/...">
+        <p class="small">After each result, the app sends it as JSON to this address, so you can connect it to a spreadsheet, a CRM or an automation tool. The data goes to the address you enter, not to BY5. Your key, files and photos are never sent.</p>
+        <div class="extras-row">
+          <button type="button" id="webhook-save" class="btn primary">Save</button>
+          <button type="button" id="webhook-test" class="btn ghost">Send test</button>
+          <button type="button" id="webhook-remove" class="btn ghost">Remove</button>
+        </div>
+        <p class="small" id="webhook-msg" role="status" aria-live="polite"></p>
+      </div>
   </dialog>
+
+  <p id="powered-by" class="powered-by" hidden><a href="https://by5.app/?utm_source=move-out-checklist&amp;utm_medium=embed&amp;utm_campaign=free-tools&amp;utm_content=embed" target="_blank" rel="noopener">Powered by BY5</a> · free tools for local businesses</p>
+
+  <noscript><p class="note wrap">Move-Out Clean Checklist needs JavaScript to build your checklist and save it on this device. Turn on JavaScript, or open this page in a current browser.</p></noscript>
 </body>
 </html>

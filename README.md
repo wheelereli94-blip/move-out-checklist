@@ -116,3 +116,48 @@ node --test
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Analytics
+
+Anonymous usage stats go to PostHog (the same project BY5 uses) by plain `fetch`/`sendBeacon` calls in
+`js/track.js`, with no PostHog script or SDK. Events: `app_opened`, `key_saved`, `first_result`,
+`result_created`, `result_shared`, `result_failed`, `install_prompt_shown`, `installed`,
+`by5_link_clicked`, `embed_loaded`, `webhook_sent`, `report_clicked` and `$exception` (errors, at most 5 a
+session). Each carries a random ID stored on the device (`move-out-checklist-anon-id`), the app name and version, the page
+address without query or hash, the referring domain, first-touch `utm_*` tags, platform (`web`, `installed` or
+`twa`), a screen-width group and the browser language. Property values must be short tokens, so free text,
+file contents, AI results, amounts and the Gemini key can't be sent. At most 200 events per device per day,
+batched and sent when the page is hidden or every 20 events. No cookies, autocapture or session recording.
+
+- **Turn it off for one person:** uncheck **Share anonymous usage stats** in Settings (stored as `move-out-checklist-analytics` = `off`).
+  Browsers that send Global Privacy Control are never tracked, and neither is `localhost` or a `file:` page.
+- **Turn it off everywhere or move it:** edit `analytics.host` and `analytics.key` in `js/config.js`. A blank key turns
+  stats off. The key is PostHog's public client-side project key, made to be shipped in front-end code.
+- **Sponsor slot:** `ads: { enabled: false }` in `js/config.js` and an empty, hidden `<aside id="sponsor-slot">` below
+  results. No ad code is loaded. Update `privacy.html` and the Play Data safety form before turning it on.
+
+## Embed
+
+Any site can show the tool in an iframe with `?embed=1`; see `embed.html` for the copy-paste code:
+
+```html
+<iframe src="https://wheelereli94-blip.github.io/move-out-checklist/?embed=1" loading="lazy" style="width:100%;border:0;min-height:640px" title="Move-Out Clean Checklist by BY5"></iframe>
+```
+
+Embed mode hides the header and footer and shows a small "Powered by BY5" link. The page posts
+`{ source: 'by5-tool', app, type: 'ready' | 'resize' | 'result', height, summary }` to the parent window; `summary`
+only holds coarse fields (a progress range (for example "50-74%"), never photos or report text).
+
+## Webhook
+
+In Settings, people can add their own https webhook address and press **Send test**. After each result the app
+POSTs `{ app, version, created_at, result }` as JSON to that address (falling back to a `no-cors` request when the
+address doesn't allow browser requests). It sends your checklist progress (home type, rooms, items done and left, deposit-sensitive items left and time left). Never the photos. The Gemini key is never sent. Code: `js/webhook.js`.
+
+## SEO and AI visibility
+
+- `index.html` has a plain title and description, a canonical link, Open Graph and Twitter tags, `SoftwareApplication`
+  and `FAQPage` JSON-LD, a visible "What this does" section and `<noscript>` text.
+- `llms.txt` describes the tool for AI assistants (llmstxt.org format), and `sitemap.xml` lists the app, privacy and
+  embed pages. `robots.txt` lives at the site root, not here.
+- `test/seo.test.js` checks all of this.

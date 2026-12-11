@@ -66,16 +66,16 @@ export function describeHttpError(status, body) {
   const msg = String(body?.error?.message || '');
   const reason = JSON.stringify(body?.error?.details || '');
   if (status === 400 && /api key/i.test(msg + reason)) {
-    return new GeminiError('bad-key', 'That key did not work. Check it in Settings, or get a new free key.');
+    return new GeminiError('bad-key', 'That key did not work. Check it in Settings, or make a new free key at aistudio.google.com/apikey.');
   }
   if (status === 401 || status === 403) {
-    return new GeminiError('bad-key', 'Google turned down this key. Check it in Settings, or get a new free key.');
+    return new GeminiError('bad-key', 'Google turned down this key. Check it in Settings, or make a new free key at aistudio.google.com/apikey.');
   }
   if (status === 404) {
     return new GeminiError('model', 'That model name was not found. Check the model in Settings.');
   }
-  if (status === 429) {
-    return new GeminiError('rate-limit', 'Too many requests for now (free keys have limits). Wait a minute and try again.');
+  if (status === 429 || /RESOURCE_EXHAUSTED/i.test(msg + reason)) {
+    return new GeminiError('rate-limit', 'Your free Gemini key hit Google\'s limit for now (free keys have limits). Wait a minute and try again.');
   }
   if (status >= 500) {
     return new GeminiError('server', 'Google\'s AI service is having trouble. Try again in a little while.');
