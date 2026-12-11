@@ -6,6 +6,10 @@
 //   card is ready to drop into <aside id="sponsor-slot"> (and update privacy.html and the Play
 //   Data safety form first). No ad network code is loaded today.
 // - onboarding: the three steps on the first-run "How it works" card.
+// - by5CtaText: the wording of the BY5 note after the report (see js/cta.js). BY5 does not include
+//   this tool inside its app yet, so do not say "Get this free in BY5" until it does. Keep the same
+//   text in index.html (#by5-cta-text) so the page reads right before scripts load. The "Find a
+//   cleaner" link above it is separate and stays as it is.
 
 export const CONFIG = {
   app: 'move-out-checklist',
@@ -17,6 +21,7 @@ export const CONFIG = {
     key: 'phc_vw5Kr6upsKuYpKASdLhazjaT5trsWjWCBMFCuCWiPPxC',
   },
   ads: { enabled: false },
+  by5CtaText: 'Run a cleaning business? BY5 is free to start: scheduling, quotes, invoices and more.',
   onboarding: {
     steps: [
       "Pick your home type and the rooms you are cleaning.",

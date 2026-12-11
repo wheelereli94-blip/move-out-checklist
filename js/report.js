@@ -74,9 +74,67 @@ export function buildReportText({ rooms, checked = {}, homeLabel = '', photoCoun
   return lines.filter((l) => l !== null).join('\n');
 }
 
+/**
+ * Totals for the report's summary page: one row per room and the whole home.
+ * Photo times use the camera time when present, otherwise when the photo was added.
+ */
+export function reportSummary({ rooms, checked = {}, photosByRoom = {} }) {
+  const photoTime = (p) => {
+    const d = toDate(p.takenAt) || toDate(p.addedAt);
+    return d ? d.getTime() : null;
+  };
+  let photos = 0, roomsDone = 0, first = null, last = null;
+  const rows = rooms.map((r) => {
+    const rt = totals([r], checked);
+    const list = (photosByRoom[r.id] || []).filter((p) => p && isJpegDataUrl(p.dataUrl));
+    photos += list.length;
+    for (const p of list) {
+      const t = photoTime(p);
+      if (t === null) continue;
+      if (first === null || t < first) first = t;
+      if (last === null || t > last) last = t;
+    }
+    const complete = rt.items > 0 && rt.done === rt.items;
+    if (complete) roomsDone++;
+    return { id: r.id, label: r.label, done: rt.done, items: rt.items, depositLeft: rt.depositLeft, photos: list.length, complete };
+  });
+  const t = totals(rooms, checked);
+  return {
+    rows,
+    total: {
+      rooms: rooms.length, roomsDone, items: t.items, done: t.done, percent: t.percent,
+      deposit: t.deposit, depositLeft: t.depositLeft, minutesLeft: t.minutesLeft, photos,
+      firstPhoto: first, lastPhoto: last,
+    },
+  };
+}
+
+function summaryHtml(summary, locale) {
+  const s = summary.total;
+  const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const rows = summary.rows.map((r) => `<tr><th scope="row">${r.complete ? '✓ ' : ''}${escapeHtml(r.label)}</th><td>${r.done}/${r.items}</td><td>${r.depositLeft}</td><td>${r.photos}</td></tr>`).join('');
+  const span = s.firstPhoto === null ? ''
+    : s.firstPhoto === s.lastPhoto ? `<li>Photo time: ${escapeHtml(formatWhen(s.firstPhoto, locale))}</li>`
+      : `<li>Photos from ${escapeHtml(formatWhen(s.firstPhoto, locale))} to ${escapeHtml(formatWhen(s.lastPhoto, locale))}</li>`;
+  return `<section class="summary"><h2>Summary</h2>
+<ul class="totals">
+<li><strong>${s.done} of ${s.items}</strong> tasks done (${s.percent}%)</li>
+<li><strong>${s.roomsDone} of ${s.rooms}</strong> rooms finished</li>
+<li><strong>${s.depositLeft}</strong> of ${s.deposit} deposit-sensitive items left</li>
+<li>About <strong>${escapeHtml(formatMinutes(s.minutesLeft))}</strong> of work left</li>
+<li><strong>${plural(s.photos, 'photo')}</strong>, each stamped with its room and date and time</li>
+${span}
+</ul>
+<table><thead><tr><th scope="col">Room</th><th scope="col">Tasks done</th><th scope="col">Deposit items left</th><th scope="col">Photos</th></tr></thead>
+<tbody>${rows}</tbody>
+<tfoot><tr><th scope="row">Total</th><td>${s.done}/${s.items}</td><td>${s.depositLeft}</td><td>${s.photos}</td></tr></tfoot></table>
+</section>`;
+}
+
 /** A single HTML file with the checklist status and the stamped photos. */
 export function buildReportHtml({ rooms, checked = {}, photosByRoom = {}, homeLabel = '', now = new Date(), appUrl = APP_URL, locale }) {
   const t = totals(rooms, checked);
+  const summary = reportSummary({ rooms, checked, photosByRoom });
   const isChecked = (id) => Boolean(checked[id]);
   const roomHtml = rooms.map((r) => {
     const rt = totals([r], checked);
@@ -99,12 +157,16 @@ li.todo{color:#5b6672}.mark{display:inline-block;width:1.2em;color:#0f766e;font-
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
 figure{margin:0}img{width:100%;height:auto;border-radius:6px;display:block}figcaption{font-size:.85rem;color:#5b6672}
 .meta{color:#5b6672}footer{margin-top:32px;font-size:.85rem;color:#5b6672}
-@media print{section{break-inside:avoid-page}figure{break-inside:avoid}}
+.totals li{padding:2px 0}table{border-collapse:collapse;width:100%;margin-top:12px;font-size:.95rem}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #e3e7eb}td{font-variant-numeric:tabular-nums}
+thead th{font-size:.85rem;color:#5b6672}tfoot th,tfoot td{font-weight:bold;border-bottom:0}
+@media print{section{break-inside:avoid-page}figure{break-inside:avoid}.summary{break-after:page}}
 </style></head><body>
 <h1>Move-out cleaning report</h1>
 <p class="meta">Made ${escapeHtml(formatWhen(now, locale))}${homeLabel ? ` · ${escapeHtml(homeLabel)}` : ''}</p>
 <p><strong>${t.done} of ${t.items} tasks done (${t.percent}%).</strong> ${t.depositLeft ? `${t.depositLeft} deposit-sensitive item${t.depositLeft === 1 ? '' : 's'} left.` : 'All deposit-sensitive items done.'} About ${escapeHtml(formatMinutes(t.minutesLeft))} of work left.</p>
-<p class="meta">Photo times come from the camera when the photo has that data ("Taken"), otherwise from when the photo was added to the app ("Added").</p>
+<p class="meta">Each photo has its room and date and time printed onto the picture itself. Photo times come from the camera when the photo has that data ("Taken"), otherwise from when the photo was added to the app ("Added").</p>
+${summaryHtml(summary, locale)}
 ${roomHtml}
 <footer>Made with the free <a href="${escapeHtml(appUrl)}">Move-Out Clean Checklist</a>. A general guide; your lease and landlord have the final word.</footer>
 </body></html>

@@ -15,6 +15,7 @@ import { savePhoto, deletePhoto, loadPhotos, clearPhotos, askPersistentStorage }
 import { reportMailto } from './report-link.js';
 import { by5FindProLink, by5SignupLink } from './by5-link.js';
 import { CONFIG } from './config.js';
+import { applyBy5Cta } from './cta.js';
 import { track, trackResult, trackShare, countBucket } from './track.js';
 import { errorCategory } from './errors.js';
 import { referralUrl } from './referral.js';
@@ -478,6 +479,7 @@ function hideBy5Cta() {
 function reportMade(action) {
   const t = totals(state.rooms, state.checked);
   trackResult({ kind: 'report', action, rooms: countBucket(state.rooms.length), percent: Math.min(Math.max(Math.round(t.percent / 10) * 10, 0), 100), photos: countBucket(photoCount()) });
+  if (photoCount()) track('feature_used', { feature: 'photo_report', count: countBucket(photoCount()) });
   sendToWebhook({
     type: 'report',
     action,
@@ -589,6 +591,7 @@ function wireActions() {
   $('start-over-btn').addEventListener('click', startOver);
   $('by5-find-pro').href = by5FindProLink('move-out-checklist', 'result');
   $('by5-signup').href = by5SignupLink('move-out-checklist', 'result', 'cleaning');
+  applyBy5Cta($('by5-cta-text'), CONFIG);
   $('by5-cta-close').addEventListener('click', hideBy5Cta);
   $('share-report-btn').addEventListener('click', shareReport);
   $('save-report-btn').addEventListener('click', saveReport);

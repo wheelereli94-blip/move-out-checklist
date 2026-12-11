@@ -9,7 +9,7 @@ Move-Out Clean Checklist is a free room-by-room cleaning list built around what 
 - Pick a home type and rooms; get a room-by-room checklist matched to what landlords check.
 - Time estimates, progress and a deposit-sensitive filter.
 - Date-stamped photo proof per room, kept on the device.
-- Move-out report to share or save, and a print-friendly checklist; share the checklist by link.
+- Move-out report to share or save: a summary page with totals (tasks done, rooms finished, deposit items left, photo count and time span), then each room with its photos, each photo stamped with the room and date and time. Also a print-friendly checklist; share the checklist by link.
 - Optional AI cleaning tips from room photos, using the visitor's own Google Gemini key.
 
 ## Who it is for

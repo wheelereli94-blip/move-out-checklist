@@ -16,7 +16,7 @@ Move-Out Clean Checklist
 Room-by-room move-out cleaning list with date-stamped photo proof.
 ```
 
-## Full description (2271/4000)
+## Full description (2310/4000)
 
 ```
 Moving out? Get your deposit back with a room-by-room cleaning checklist that matches what landlords check before returning a deposit. For renters moving out, landlords, and turnover or vacation-rental cleaners.
@@ -34,7 +34,7 @@ OPTIONAL AI PHOTO TIPS
 With your own Gemini API key, tap Find extra tasks and AI looks at up to 4 photos of a room and adds specific tasks it can see, like grease on the range hood filter or soap scum on the tub, with a priority and a time estimate.
 
 SHARE AND PRINT
-- Share a move-out report in one tap: every room, what's done and your stamped photos in one file.
+- Share a move-out report in one tap: a summary page with your totals, then every room, what's done and your stamped photos, in one file.
 - Share just the photos, or save the report file.
 - Print a clean checklist with boxes.
 - Share a link to the checklist. It holds the room choices only, so a landlord can send the same list to a tenant.

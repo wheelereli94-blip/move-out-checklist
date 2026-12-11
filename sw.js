@@ -1,7 +1,7 @@
 // Service worker: keeps the app shell on the device so the checklist opens
 // offline. Bump CACHE_VERSION whenever any file in SHELL changes.
 // All paths are relative to this file, so it works under /move-out-checklist/.
-const CACHE_VERSION = 'v5';
+const CACHE_VERSION = 'v6';
 const CACHE_NAME = `move-out-checklist-${CACHE_VERSION}`;
 
 const SHELL = [
@@ -33,6 +33,7 @@ const SHELL = [
   'sitemap.xml',
   'js/share.js',
   'js/store.js',
+  'js/cta.js',
   'icons/icon.svg',
   'icons/icon-192.png',
   'icons/icon-512.png',

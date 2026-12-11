@@ -12,7 +12,7 @@ For renters moving out, landlords, and turnover or vacation-rental cleaners.
 - **Optional AI photo tips.** Google Gemini, using your own free key, looks at the first 4 photos of a room and adds extra tasks it can see (like "grease on range hood filter" or "soap scum on tub") with a priority and a time estimate. They are marked "From your photos".
 - **Check items off** as you go. Progress and estimated time left update live and are saved in your browser.
 - **Print** a clean checklist with boxes.
-- **Share a move-out report** in one tap: a single file with every room, what's done and your stamped photos. You can also share just the photos, or save the report file.
+- **Share a move-out report** in one tap: a single file that opens with a summary page (tasks done, rooms finished, deposit-sensitive items left, time left, photo count and the time span of the photos, plus a per-room table), then every room with what's done and your stamped photos. The room and date and time are printed onto each photo itself, so they stay with the photo. You can also share just the photos, or save the report file.
 - **Share a link** to the checklist. The link holds the room choices only (no photos, no checkmarks), so a landlord can send the same list to a tenant.
 - **Start over** clears everything on the device (it asks first; your Gemini key stays).
 
@@ -122,7 +122,7 @@ MIT. See [LICENSE](LICENSE).
 Anonymous usage stats go to PostHog (the same project BY5 uses) by plain `fetch`/`sendBeacon` calls in
 `js/track.js`, with no PostHog script or SDK. Events: `app_opened`, `key_saved`, `first_result`,
 `result_created`, `result_shared`, `result_failed`, `install_prompt_shown`, `installed`,
-`by5_link_clicked`, `embed_loaded`, `webhook_sent`, `report_clicked` and `$exception` (errors, at most 5 a
+`by5_link_clicked`, `embed_loaded`, `webhook_sent`, `report_clicked`, `feature_used` (only `photo_report` and a count range) and `$exception` (errors, at most 5 a
 session). Each carries a random ID stored on the device (`move-out-checklist-anon-id`), the app name and version, the page
 address without query or hash, the referring domain, first-touch `utm_*` tags, platform (`web`, `installed` or
 `twa`), a screen-width group and the browser language. Property values must be short tokens, so free text,
