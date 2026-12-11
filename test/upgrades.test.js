@@ -179,7 +179,7 @@ test('index.html has manifest, previews, BY5 credit and wired buttons', () => {
   for (const prop of ['og:title', 'og:description', 'og:image', 'og:url']) assert.ok(html.includes(`property="${prop}"`), prop);
   assert.ok(html.includes('property="og:type" content="website"'));
   assert.ok(html.includes('name="twitter:card" content="summary_large_image"'));
-  assert.ok(html.includes('<a href="https://by5.app/" target="_blank" rel="noopener">Made with BY5</a>'));
+  assert.match(html, /<a href="https:\/\/by5\.app\/\?utm_source=move-out-checklist[^"]*" target="_blank" rel="noopener">Made with BY5<\/a>/);
   assert.ok(!/PLACEHOLDER: credit/.test(html));
   const app = read('js/app.js');
   for (const id of [...app.matchAll(/\$\('([\w-]+)'\)/g)].map((m) => m[1])) {

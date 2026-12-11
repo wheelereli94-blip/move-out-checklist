@@ -49,6 +49,8 @@ After that it opens full screen from your home screen and works offline.
 - On Gemini's free tier, Google may use what you send to improve its products, so don't send anything you're not okay with.
 - Shared links contain only the home type and room counts.
 
+- **BY5 links:** after you share or save the report, a small note (you can hide it) offers "Find a cleaner" (BY5's find-a-pro page) and, for cleaning businesses, BY5's free sign-up; the footer links to find-a-pro too. Links carry UTM tags that say only which tool and spot the click came from (built in `js/by5-link.js`).
+
 ## Google Play
 
 This app can also ship on Google Play as a Trusted Web Activity (TWA): a small Android app that opens the live site

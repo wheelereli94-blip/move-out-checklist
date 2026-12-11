@@ -13,6 +13,7 @@ import {
 } from './report.js';
 import { savePhoto, deletePhoto, loadPhotos, clearPhotos, askPersistentStorage } from './store.js';
 import { reportMailto } from './report-link.js';
+import { by5FindProLink, by5SignupLink } from './by5-link.js';
 
 const KEYS = {
   selection: 'moc.selection',
@@ -21,6 +22,7 @@ const KEYS = {
   apiKey: 'moc.geminiKey',
   model: 'moc.geminiModel',
   installDismissed: 'moc.installDismissed',
+  by5Hidden: 'moc.by5Hidden',
 };
 const MAX_PHOTOS = 8; // per room, kept on this device
 const MAX_AI_PHOTOS = 4; // the first ones are sent when you ask for AI tips
@@ -443,7 +445,19 @@ function shareOrSave({ title, text, files, status, savedMsg }) {
   );
 }
 
+/* ---------- BY5 note after the report (can be hidden for good) ---------- */
+
+function showBy5Cta() {
+  if (!load(KEYS.by5Hidden, false)) $('by5-cta').hidden = false;
+}
+
+function hideBy5Cta() {
+  save(KEYS.by5Hidden, true);
+  $('by5-cta').hidden = true;
+}
+
 function shareReport() {
+  showBy5Cta();
   const now = new Date();
   const input = { rooms: state.rooms, checked: state.checked, photosByRoom: currentPhotos(), homeLabel: homeLabel(), now };
   const text = buildReportText({ ...input, photoCount: photoCount() });
@@ -458,6 +472,7 @@ function shareReport() {
 }
 
 function saveReport() {
+  showBy5Cta();
   const now = new Date();
   const input = { rooms: state.rooms, checked: state.checked, photosByRoom: currentPhotos(), homeLabel: homeLabel(), now };
   const file = makeFile([buildReportHtml(input)], reportFileName(now), 'text/html');
@@ -533,6 +548,9 @@ function wireActions() {
     renderChecklist();
   });
   $('start-over-btn').addEventListener('click', startOver);
+  $('by5-find-pro').href = by5FindProLink('move-out-checklist', 'result');
+  $('by5-signup').href = by5SignupLink('move-out-checklist', 'result', 'cleaning');
+  $('by5-cta-close').addEventListener('click', hideBy5Cta);
   $('share-report-btn').addEventListener('click', shareReport);
   $('save-report-btn').addEventListener('click', saveReport);
   $('share-photos-btn').addEventListener('click', sharePhotos);
