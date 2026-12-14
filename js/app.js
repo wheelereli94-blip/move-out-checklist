@@ -20,6 +20,7 @@ import { track, trackResult, trackShare, countBucket } from './track.js';
 import { errorCategory } from './errors.js';
 import { referralUrl } from './referral.js';
 import { setupEmbed, postEmbedResult } from './embed.js';
+import { keyOrFreeTries } from './freetries.js';
 import { setupExtras, sendToWebhook, trackKeySaved } from './extras.js';
 
 const KEYS = {
@@ -304,7 +305,7 @@ function clearPhotoTasks(room) {
 
 async function runAi(room, button) {
   const status = button.closest('.photo-box').querySelector('.status');
-  const apiKey = load(KEYS.apiKey, '');
+  const apiKey = keyOrFreeTries(load(KEYS.apiKey, ''));
   if (!apiKey) {
     status.textContent = 'Add your free Gemini key in Settings first.';
     openSettings();
