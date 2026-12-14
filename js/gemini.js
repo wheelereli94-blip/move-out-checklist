@@ -1,5 +1,6 @@
 // Google Gemini REST call made from the browser with the visitor's own key.
 // No key is ever stored in this code. fetch can be passed in for testing.
+import { aiFetch } from './freetries.js';
 
 export const DEFAULT_MODEL = 'gemini-3.1-flash-lite';
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models/';
@@ -104,7 +105,7 @@ export function parseGeminiResponse(json) {
   return Array.isArray(data?.tasks) ? data.tasks : [];
 }
 
-export async function suggestTasks({ apiKey, model, roomLabel, baselineTexts, photos, fetchImpl = globalThis.fetch }) {
+export async function suggestTasks({ apiKey, model, roomLabel, baselineTexts, photos, fetchImpl = aiFetch }) {
   if (!apiKey) throw new GeminiError('no-key', 'Add your free Gemini key in Settings first.');
   if (!photos?.length) throw new GeminiError('no-photos', 'Add at least one photo first.');
   const modelId = String(model || DEFAULT_MODEL).trim().replace(/^models\//, '');

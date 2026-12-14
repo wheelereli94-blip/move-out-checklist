@@ -13,6 +13,8 @@
 
 export const CONFIG = {
   app: 'move-out-checklist',
+  // BY5 free tries server (by5-tools-api/free-tries). '' = off: people need their own key.
+  freeTriesUrl: '',
   appName: "Move-Out Clean Checklist",
   version: '1.1.0',
   url: 'https://wheelereli94-blip.github.io/move-out-checklist/',
