@@ -58,8 +58,8 @@ test('dates: local EXIF strings, stamp labels and file names', () => {
   assert.deepEqual([d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()], [2026, 11, 11, 14, 3]);
   assert.equal(toDate('nope'), null);
   assert.match(formatWhen('2026-12-11T14:03:00', 'en-US'), /Dec 11, 2026.*2:03/);
-  assert.match(stampLabel({ roomLabel: 'Kitchen', takenAt: '2026-12-11T14:03:00', addedAt: 0 }, 'en-US'), /^Kitchen · Taken Dec 11, 2026/);
-  assert.match(stampLabel({ roomLabel: 'Bath', takenAt: null, addedAt: new Date(2026, 0, 2, 9, 5).getTime() }, 'en-US'), /^Bath · Added Jan 2, 2026/);
+  assert.match(stampLabel({ roomLabel: 'Kitchen', takenAt: '2026-12-11T14:03:00', addedAt: 0 }, 'en-US'), /^Kitchen, Taken Dec 11, 2026/);
+  assert.match(stampLabel({ roomLabel: 'Bath', takenAt: null, addedAt: new Date(2026, 0, 2, 9, 5).getTime() }, 'en-US'), /^Bath, Added Jan 2, 2026/);
   assert.equal(reportFileName(new Date(2026, 11, 1)), 'move-out-report-2026-12-01.html');
   assert.equal(photoFileName('bedroom-2', 0, '2026-12-11T14:03:00'), 'bedroom-2-1-20261211-1403.jpg');
   assert.equal(photoFileName('../x y', 2, null, new Date(2026, 0, 2, 9, 5).getTime()), '-x-y-3-20260102-0905.jpg');
@@ -101,7 +101,7 @@ test('buildReportHtml escapes AI text, embeds only JPEG photos and stamps them',
   assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt; grease'));
   assert.equal((html.match(/<img /g) || []).length, 1);
   assert.ok(!html.includes('data:text/html'));
-  assert.match(html, /Kitchen · Taken Dec 11, 2026/);
+  assert.match(html, /Kitchen, Taken Dec 11, 2026/);
   assert.ok(html.includes(APP_URL));
 });
 
