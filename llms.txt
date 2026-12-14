@@ -26,7 +26,7 @@ Renters moving out who want their security deposit back, and cleaners doing move
 
 ## Links
 
-- [Move-Out Clean Checklist](https://wheelereli94-blip.github.io/move-out-checklist/): open the app in any browser.
-- [Embed it on your site](https://wheelereli94-blip.github.io/move-out-checklist/embed.html): one iframe with `?embed=1`, plus postMessage events for height and results.
-- [Privacy policy](https://wheelereli94-blip.github.io/move-out-checklist/privacy.html): what is stored, what is sent, and how to turn stats off.
+- [Move-Out Clean Checklist](https://move-out-checklist.eli-4c5.workers.dev/): open the app in any browser.
+- [Embed it on your site](https://move-out-checklist.eli-4c5.workers.dev/embed.html): one iframe with `?embed=1`, plus postMessage events for height and results.
+- [Privacy policy](https://move-out-checklist.eli-4c5.workers.dev/privacy.html): what is stored, what is sent, and how to turn stats off.
 - [BY5](https://by5.app/): software for local service businesses (scheduling, quotes, invoices), free to start. Contact: info@by5.app.
