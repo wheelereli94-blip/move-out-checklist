@@ -2,7 +2,7 @@
 // how to share it. Pure: no DOM, so it runs under node --test.
 import { totals, formatMinutes } from './checklist.js';
 
-export const APP_URL = 'https://wheelereli94-blip.github.io/move-out-checklist/';
+export const APP_URL = 'https://move-out-checklist.eli-4c5.workers.dev/';
 
 const pad = (n) => String(n).padStart(2, '0');
 

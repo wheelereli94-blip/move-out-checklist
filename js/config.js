@@ -17,7 +17,7 @@ export const CONFIG = {
   freeTriesUrl: '',
   appName: "Move-Out Clean Checklist",
   version: '1.1.0',
-  url: 'https://wheelereli94-blip.github.io/move-out-checklist/',
+  url: 'https://move-out-checklist.eli-4c5.workers.dev/',
   analytics: {
     host: 'https://us.i.posthog.com',
     key: 'phc_vw5Kr6upsKuYpKASdLhazjaT5trsWjWCBMFCuCWiPPxC',
