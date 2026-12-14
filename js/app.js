@@ -139,7 +139,7 @@ function renderChecklist() {
   box.replaceChildren(...state.rooms.map(renderRoom));
   updateSummary();
   const home = HOME_TYPES.find((h) => h.id === state.selection.homeType);
-  $('print-home').textContent = `${home ? home.label : ''} · ${state.rooms.length - 1} rooms · about ${formatMinutes(totals(state.rooms).minutes)} total`;
+  $('print-home').textContent = `${home ? home.label : ''}, ${state.rooms.length - 1} rooms, about ${formatMinutes(totals(state.rooms).minutes)} total`;
 }
 
 function renderRoom(room) {
@@ -149,7 +149,7 @@ function renderRoom(room) {
   const section = el('section', { class: 'card room', 'aria-labelledby': headingId, 'data-room': room.id },
     el('div', { class: 'room-head' },
       el('h2', { id: headingId }, room.label),
-      el('span', { class: 'small room-count', id: `rc-${room.id}` }, `${t.done}/${t.items} · ${formatMinutes(t.minutesLeft)} left`)),
+      el('span', { class: 'small room-count', id: `rc-${room.id}` }, `${t.done}/${t.items}, ${formatMinutes(t.minutesLeft)} left`)),
     list);
   if (room.type !== 'whole-home') section.append(renderPhotoBox(room));
   return section;
@@ -193,7 +193,7 @@ function updateSummary() {
   for (const room of state.rooms) {
     const rt = totals([room], state.checked);
     const node = $(`rc-${room.id}`);
-    if (node) node.textContent = `${rt.done}/${rt.items} · ${formatMinutes(rt.minutesLeft)} left`;
+    if (node) node.textContent = `${rt.done}/${rt.items}, ${formatMinutes(rt.minutesLeft)} left`;
   }
   updateReportCard();
 }
@@ -401,7 +401,7 @@ function photoCount() {
 function updateReportCard() {
   const n = photoCount();
   const t = totals(state.rooms, state.checked);
-  $('report-text').textContent = `${t.done} of ${t.items} tasks done · ${n} photo${n === 1 ? '' : 's'}`;
+  $('report-text').textContent = `${t.done} of ${t.items} tasks done, ${n} photo${n === 1 ? '' : 's'}`;
   $('share-photos-btn').disabled = n === 0;
 }
 
@@ -681,7 +681,11 @@ function init() {
   wireActions();
   wireOffline();
   wireInstall();
-  setupExtras({ hasKey: () => Boolean(load(KEYS.apiKey, '')), openSettings });
+  setupExtras({
+    hasKey: () => Boolean(load(KEYS.apiKey, '')),
+    openSettings,
+    saveKey: (key) => { $('api-key').value = key; if (save(KEYS.apiKey, key)) trackKeySaved(); },
+  });
   setupEmbed({ app: CONFIG.app, onLoaded: () => track('embed_loaded') });
   renderHomeTypes();
   renderRoomPicker();

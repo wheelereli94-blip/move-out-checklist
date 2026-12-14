@@ -24,7 +24,7 @@ export function formatWhen(value, locale) {
 /** Caption burned into each photo and shown in the report. */
 export function stampLabel({ roomLabel, takenAt, addedAt }, locale) {
   const when = takenAt ? `Taken ${formatWhen(takenAt, locale)}` : `Added ${formatWhen(addedAt, locale)}`;
-  return [roomLabel, when].filter(Boolean).join(' · ');
+  return [roomLabel, when].filter(Boolean).join(', ');
 }
 
 export function escapeHtml(s) {
@@ -152,7 +152,7 @@ export function buildReportHtml({ rooms, checked = {}, photosByRoom = {}, homeLa
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1f2933;max-width:800px;margin:0 auto;padding:16px;line-height:1.45}
 h1{font-size:1.5rem;margin:0 0 4px}h2{font-size:1.15rem;margin:24px 0 8px;border-bottom:1px solid #e3e7eb;padding-bottom:4px}
 h2 small{font-weight:normal;color:#5b6672;font-size:.85rem}ul{list-style:none;padding:0;margin:0}li{padding:3px 0}
-li.todo{color:#5b6672}.mark{display:inline-block;width:1.2em;color:#0f766e;font-weight:bold}
+li.todo{color:#5b6672}.mark{display:inline-block;width:1.2em;color:#26221D;font-weight:bold}
 .tag{font-size:.75rem;background:#fff4dc;color:#8a5a00;border-radius:999px;padding:0 6px}.tag.ai{background:#e8efff;color:#1d4ed8}
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;margin-top:10px}
 figure{margin:0}img{width:100%;height:auto;border-radius:6px;display:block}figcaption{font-size:.85rem;color:#5b6672}
@@ -163,7 +163,7 @@ thead th{font-size:.85rem;color:#5b6672}tfoot th,tfoot td{font-weight:bold;borde
 @media print{section{break-inside:avoid-page}figure{break-inside:avoid}.summary{break-after:page}}
 </style></head><body>
 <h1>Move-out cleaning report</h1>
-<p class="meta">Made ${escapeHtml(formatWhen(now, locale))}${homeLabel ? ` · ${escapeHtml(homeLabel)}` : ''}</p>
+<p class="meta">Made ${escapeHtml(formatWhen(now, locale))}${homeLabel ? `, ${escapeHtml(homeLabel)}` : ''}</p>
 <p><strong>${t.done} of ${t.items} tasks done (${t.percent}%).</strong> ${t.depositLeft ? `${t.depositLeft} deposit-sensitive item${t.depositLeft === 1 ? '' : 's'} left.` : 'All deposit-sensitive items done.'} About ${escapeHtml(formatMinutes(t.minutesLeft))} of work left.</p>
 <p class="meta">Each photo has its room and date and time printed onto the picture itself. Photo times come from the camera when the photo has that data ("Taken"), otherwise from when the photo was added to the app ("Added").</p>
 ${summaryHtml(summary, locale)}
