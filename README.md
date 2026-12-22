@@ -11,7 +11,7 @@ For renters moving out, landlords, and turnover or vacation-rental cleaners.
 - **Works without AI.** Pick your home type and rooms (kitchen, appliances, bathrooms, bedrooms, living room, dining, laundry, entry and halls, garage, outdoor or patio) and get a thorough built-in checklist for each room, plus a "whole home and handover" section (trash, keys and remotes, final walkthrough photos, forwarding address).
 - **Deposit-sensitive items are marked**, and you can show only those.
 - **Date-stamped photo proof.** Take or choose up to 8 photos per room. Each one gets the room and the date and time stamped on it (the camera's "date taken" when the photo has it, otherwise the time you added it) and is saved on your device.
-- **Optional AI photo tips.** Google Gemini, using your own free key, looks at the first 4 photos of a room and adds extra tasks it can see (like "grease on range hood filter" or "soap scum on tub") with a priority and a time estimate. They are marked "From your photos".
+- **Optional AI photo tips.** Google Gemini (5 free tries a day, or your own free key) looks at the first 4 photos of a room and adds extra tasks it can see (like "grease on range hood filter" or "soap scum on tub") with a priority and a time estimate. They are marked "From your photos".
 - **Check items off** as you go. Progress and estimated time left update live and are saved in your browser.
 - **Print** a clean checklist with boxes.
 - **Share a move-out report** in one tap: a single file that opens with a summary page (tasks done, rooms finished, deposit-sensitive items left, time left, photo count and the time span of the photos, plus a per-room table), then every room with what's done and your stamped photos. The room and date and time are printed onto each photo itself, so they stay with the photo. You can also share just the photos, or save the report file.
@@ -46,7 +46,7 @@ After that it opens full screen from your home screen and works offline.
 
 - There is no server and no account. Everything runs in your browser.
 - Your checkmarks, room choices, AI tasks, Gemini key and model setting are saved only in your browser's local storage on this device.
-- Photos are shrunk to about 1024 px, stamped with the room and date, and saved on this device only (in the browser's IndexedDB storage). They are sent to Google only when you tap "Find extra tasks" (the first 4 of that room), directly from your browser using your own key. "Start over" deletes them.
+- Photos are shrunk to about 1024 px, stamped with the room and date, and saved on this device only (in the browser's IndexedDB storage). They are sent to Google only when you tap "Find extra tasks" (the first 4 of that room), directly from your browser with your own key, or through BY5's free-tries server (which keeps no copy) without one. "Start over" deletes them.
 - A report or photo leaves your device only when you share or save it yourself.
 - On Gemini's free tier, Google may use what you send to improve its products, so don't send anything you're not okay with.
 - Shared links contain only the home type and room counts.

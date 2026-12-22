@@ -38,7 +38,7 @@
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
     "name": "Move-Out Clean Checklist",
-    "description": "Free web and Android app with a room-by-room move-out cleaning checklist matched to what landlords check, time estimates, deposit-sensitive items, date-stamped photo proof, a shareable report and optional AI photo tips with your own Gemini key.",
+    "description": "Free web and Android app with a room-by-room move-out cleaning checklist matched to what landlords check, time estimates, deposit-sensitive items, date-stamped photo proof, a shareable report and optional AI photo tips (5 free AI tries a day).",
     "url": "https://move-out-checklist.eli-4c5.workers.dev/",
     "applicationCategory": "LifestyleApplication",
     "operatingSystem": "Web, Android",
@@ -66,7 +66,7 @@
         "name": "Is Move-Out Clean Checklist free?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. The checklist, photos and report are free with no account. Optional AI photo tips use your own free Google Gemini key."
+          "text": "Yes. The checklist, photos and report are free with no account. Optional AI photo tips come with 5 free AI tries a day. For more, add your own free Google Gemini key."
         }
       },
       {
@@ -74,7 +74,7 @@
         "name": "Where is my data stored?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Your checklist and photos are saved only on your device. Photos go to Google only if you ask for AI tips, using your own key. Anonymous usage stats, with no photos or addresses, help BY5 improve the app, and you can turn them off in Settings."
+          "text": "Your checklist and photos are saved only on your device. Photos go to Google only if you ask for AI tips. Free tries pass through BY5's server, which keeps no copy. Anonymous usage stats, with no photos or addresses, help BY5 improve the app, and you can turn them off in Settings."
         }
       },
       {
@@ -179,7 +179,7 @@
     <section class="about-tool card no-print" id="about" data-chrome aria-labelledby="about-title">
       <h2 id="about-title">What this does</h2>
       <p>Move-Out Clean Checklist is a free room-by-room cleaning list built around what landlords check before returning a deposit. Pick your home type and rooms, check items off, and see time estimates and deposit-sensitive items.</p>
-      <p>Add date-stamped photos as proof and share a move-out report with your landlord. Optional AI photo tips use your own free Gemini key. Everything is saved on your device. No account needed.</p>
+      <p>Add date-stamped photos as proof and share a move-out report with your landlord. Optional AI photo tips: 5 free AI tries a day. Everything is saved on your device. No account needed.</p>
       <p>Part of BY5's free tools. <a href="https://by5.app/?utm_source=move-out-checklist&amp;utm_medium=free-app&amp;utm_campaign=free-tools&amp;utm_content=about" target="_blank" rel="noopener">See BY5</a>, <a href="embed.html">Embed it on your site</a>, <a href="privacy.html">Privacy</a></p>
     </section>
   </main>
@@ -189,14 +189,14 @@
       <p>Need a hand? <a href="https://by5.app/find-a-pro?utm_source=move-out-checklist&amp;utm_medium=free-app&amp;utm_campaign=free-tools&amp;utm_content=footer" target="_blank" rel="noopener">Find a local move-out cleaner</a>.</p>
       <p class="small"><a href="https://by5.app/?utm_source=move-out-checklist&amp;utm_medium=free-app&amp;utm_campaign=free-tools&amp;utm_content=footer" target="_blank" rel="noopener">Made with BY5</a>, <a href="privacy.html">Privacy</a></p>
       <p class="small">Anonymous usage stats are on by default (never your photos, checklist or key). Turn them off in Settings.</p>
-      <p class="small">Free and open source. Your checklist, key and photos stay on this device. This is a general guide; your lease and landlord have the final word.</p>
+      <p class="small">Free and open source. Your checklist, key and photos stay on this device unless you ask for AI tips. This is a general guide; your lease and landlord have the final word.</p>
     </div>
   </footer>
 
   <dialog id="settings" aria-labelledby="settings-title">
     <form method="dialog" id="settings-form">
       <h2 id="settings-title">Settings</h2>
-      <p>AI photo tips are optional. They use your own free Google Gemini key, which is saved only in this browser.</p>
+      <p>AI photo tips are optional. You get 5 free AI tries a day. For more, add your own free Google Gemini key, which is saved only in this browser.</p>
       <p><a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Get a free key</a></p>
           <p><button type="button" class="btn ghost" data-keyhelp hidden>Show me how, step by step</button></p>
       <label for="api-key">Gemini API key</label>

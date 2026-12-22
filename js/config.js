@@ -14,7 +14,7 @@
 export const CONFIG = {
   app: 'move-out-checklist',
   // BY5 free tries server (by5-tools-api/free-tries). '' = off: people need their own key.
-  freeTriesUrl: '',
+  freeTriesUrl: 'https://by5-free-tries.eli-4c5.workers.dev',
   appName: "Move-Out Clean Checklist",
   version: '1.1.0',
   url: 'https://move-out-checklist.eli-4c5.workers.dev/',
@@ -28,9 +28,9 @@ export const CONFIG = {
     steps: [
       "Pick your home type and the rooms you are cleaning.",
       "Check off each task and add photos as date-stamped proof.",
-      "Share or save your move-out report. Optional: add a free Gemini key in Settings for AI tips from your photos.",
+      "Share or save your move-out report. You also get 5 free AI tries a day for tips from your photos.",
     ],
-    keyNote: "Optional: the checklist works without one.",
+    keyNote: "Optional: add one for more than 5 AI tips a day.",
     buttonClass: 'btn ghost',
   },
 };
