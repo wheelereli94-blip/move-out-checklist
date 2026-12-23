@@ -1,7 +1,7 @@
 // Service worker: keeps the app shell on the device so the checklist opens
 // offline. Bump CACHE_VERSION whenever any file in SHELL changes.
 // All paths are relative to this file, so it works under /move-out-checklist/.
-const CACHE_VERSION = 'v10';
+const CACHE_VERSION = 'v11';
 const CACHE_NAME = `move-out-checklist-${CACHE_VERSION}`;
 
 const SHELL = [
@@ -91,13 +91,14 @@ self.addEventListener('fetch', (event) => {
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_NAME);
     const key = cacheKeyFor(req.url, req.mode, self.registration ? self.registration.scope : new URL('./', self.location.href).href) || req;
-    const hit = await cache.match(key, { ignoreSearch: true });
-    if (hit) return hit;
+    // Fresh files when online, so an update shows on the very next visit; the saved copy when offline.
     try {
-      const res = await fetch(req);
-      if (res.ok && res.type === 'basic') cache.put(req, res.clone());
+      const res = await fetch(key);
+      if (res.ok && res.type === 'basic') cache.put(key, res.clone()).catch(() => { /* storage full */ });
       return res;
     } catch (err) {
+      const hit = await cache.match(key, { ignoreSearch: true });
+      if (hit) return hit;
       if (req.mode === 'navigate') {
         const shell = await cache.match('./');
         if (shell) return shell;
