@@ -44,7 +44,7 @@ After that it opens full screen from your home screen and works offline.
 
 ## Privacy
 
-- There is no server and no account. Everything runs in your browser.
+- There is no account, and the checklist runs in your browser. Only the optional AI photo tips use the network.
 - Your checkmarks, room choices, AI tasks, Gemini key and model setting are saved only in your browser's local storage on this device.
 - Photos are shrunk to about 1024 px, stamped with the room and date, and saved on this device only (in the browser's IndexedDB storage). They are sent to Google only when you tap "Find extra tasks" (the first 4 of that room), directly from your browser with your own key, or through BY5's free-tries server (which keeps no copy) without one. "Start over" deletes them.
 - A report or photo leaves your device only when you share or save it yourself.
